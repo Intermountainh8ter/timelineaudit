@@ -305,3 +305,7 @@ coverage of the true 80% horizon is 0.835 and of the 50% horizon 0.85. The
 pre-registered expectation of 80% coverage below 0.80 was not met (null
 result). The fitted slope is free, so this is not a structural misfit. This is
 a simulation; no real horizon is scored.
+
+## The class-gap power audit
+
+`results/684-class-gap-power.json` plants an on-time probability of 0.6 in one claim class and 0.3 in another, and runs an exact two-sided permutation test on the difference in on-time fraction at alpha 0.05, 1000 draws per size. At 20 claims per class the test rejects in 0.358 of draws; at 40 claims per class in 0.716, and at 10 in 0.139. With no gap (0.45 in both) it rejects in 0.025 of draws at 20 claims per class. This is a simulation with independent outcomes and one planted gap; it sets a rough minimum number of claims per class and scores no real claim.

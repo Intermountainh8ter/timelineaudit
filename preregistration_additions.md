@@ -338,3 +338,14 @@ Motivation: METR notes its bootstrap intervals capture task-distribution uncerta
 - Falsifier: coverage of the true 80% horizon at slope multiple 2 of 0.80 or higher.
 - Command: `cargo run --locked --release -- slope-misfit-coverage --seed 7 --out results/493-slope-misfit-coverage.json`
 - Limit: the fitted slope is free, so a changed true slope is not a structural misfit of the logistic form; one simulated suite design; no real run or horizon is scored.
+
+## 2026-11-27T18:18:40Z class-gap-power proposal:e7244dea8991aa99e53a0ae8b02e7e68ef1e435cf1dfce41f3c8e7d9340dc631
+
+Motivation: open question 10 asks whether the on-time fraction differs between claim classes. This section fixes a SIMULATED check of how many claims per class a permutation test needs to detect a planted gap, before any real claim is split by class.
+
+- Hypothesis: with a planted on-time probability of 0.6 for one class and 0.3 for another (gap 0.3), a two-sided permutation test on the difference in on-time fraction at alpha 0.05 rejects in fewer than 0.60 of 1000 seeded draws at 20 claims per class (and at least 0.30), while at zero planted gap (both 0.45) the rejection rate at 20 claims per class stays at or below 0.07. Setup: per draw, on-time counts are binomial for each class; the permutation p-value is exact (hypergeometric over the pooled count, two-sided on the absolute difference in fraction). Sizes 10, 20, 40 claims per class.
+- Metric: `/power_at_20_per_class`; the null rate is `/null_rejection_at_20_per_class`.
+- Expected: power between 0.30 and 0.60; null rejection at most 0.07.
+- Falsifier: power at 20 per class below 0.30 or at least 0.60, or null rejection above 0.07, at seed 7.
+- Command: `cargo run --release --locked -- class-gap-power --seed 7 --draws 1000 --out results/684-class-gap-power.json`
+- Limit: on-time outcomes are independent Bernoulli draws; one planted gap; no real claim is scored. An exact test on small counts is conservative.

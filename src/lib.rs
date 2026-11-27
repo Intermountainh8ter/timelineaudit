@@ -2652,6 +2652,92 @@ mod resolver_error_tests {
     }
 }
 
+// ---------------------------------------------------------------- class gap power
+
+#[derive(Debug, Clone, PartialEq)]
+pub struct ClassGapRow {
+    pub per_class: usize,
+    pub power: f64,
+    pub null_rejection: f64,
+    pub draws: usize,
+}
+
+fn ln_choose(n: usize, k: usize) -> f64 {
+    (1..=k).map(|i| ((n + 1 - i) as f64 / i as f64).ln()).sum()
+}
+
+/// Exact two-sided permutation p-value for the difference in on-time
+/// fraction between two classes of `n` claims, given `a` and `b` on time.
+pub fn perm_p_value(n: usize, a: usize, b: usize) -> f64 {
+    let k = a + b;
+    let obs = a.abs_diff(b);
+    let denom = ln_choose(2 * n, k);
+    let mut p = 0.0;
+    for x in k.saturating_sub(n)..=k.min(n) {
+        if x.abs_diff(k - x) >= obs {
+            p += (ln_choose(n, x) + ln_choose(n, k - x) - denom).exp();
+        }
+    }
+    p.min(1.0)
+}
+
+/// SIMULATED. Per draw, on-time counts are binomial for two classes of
+/// `n` claims; reject when the exact permutation p-value is at most
+/// `alpha`. Power uses probabilities `p_hi` and `p_lo`; the null uses
+/// `p_null` for both.
+pub fn class_gap_power(
+    seed: u64,
+    sizes: &[usize],
+    draws: usize,
+    p_hi: f64,
+    p_lo: f64,
+    p_null: f64,
+    alpha: f64,
+) -> Vec<ClassGapRow> {
+    sizes
+        .iter()
+        .map(|&n| {
+            let mut rng = Rng::new(seed ^ (n as u64).wrapping_mul(0x9E37_79B9_7F4A_7C15));
+            let count = |pa: f64, pb: f64, rng: &mut Rng| {
+                let mut rej = 0usize;
+                for _ in 0..draws {
+                    let a = (0..n).filter(|_| rng.coin(pa)).count();
+                    let b = (0..n).filter(|_| rng.coin(pb)).count();
+                    if perm_p_value(n, a, b) <= alpha {
+                        rej += 1;
+                    }
+                }
+                rej as f64 / draws as f64
+            };
+            let power = count(p_hi, p_lo, &mut rng);
+            let null_rejection = count(p_null, p_null, &mut rng);
+            ClassGapRow {
+                per_class: n,
+                power,
+                null_rejection,
+                draws,
+            }
+        })
+        .collect()
+}
+
+#[cfg(test)]
+mod class_gap_power_tests {
+    use super::*;
+
+    #[test]
+    fn p_value_extremes_and_determinism() {
+        assert!((perm_p_value(5, 3, 3) - 1.0).abs() < 1e-9);
+        // 10 vs 0 of 10 each: only the two extreme splits qualify.
+        let p = perm_p_value(10, 10, 0);
+        assert!((p - 2.0 / ln_choose(20, 10).exp()).abs() < 1e-12);
+        let a = class_gap_power(7, &[10], 50, 0.6, 0.3, 0.45, 0.05);
+        assert_eq!(a, class_gap_power(7, &[10], 50, 0.6, 0.3, 0.45, 0.05));
+        let big = class_gap_power(7, &[40], 100, 0.9, 0.1, 0.5, 0.05);
+        assert!(big[0].power > 0.95);
+    }
+}
+
 // ---------------------------------------------------------------- lapse misfit
 
 #[derive(Debug, Clone, PartialEq)]
