@@ -2738,6 +2738,83 @@ mod class_gap_power_tests {
     }
 }
 
+// ---------------------------------------------------------------- brier gap power
+
+#[derive(Debug, Clone, PartialEq)]
+pub struct BrierGapRow {
+    pub per_source: usize,
+    pub power: f64,
+    pub null_exclusion: f64,
+    pub draws: usize,
+}
+
+/// SIMULATED. Claim probabilities uniform on 0.1 to 0.9, outcomes
+/// Bernoulli(p). Power: source A states p, source B states 0.5. Null: both
+/// state p, on separate claim sets. A percentile bootstrap (each source
+/// resampled independently) on the difference in Brier skill
+/// (1 - Brier / 0.25); reported is the share of draws whose interval
+/// excludes zero.
+pub fn brier_gap_power(seed: u64, sizes: &[usize], draws: usize, boot: usize) -> Vec<BrierGapRow> {
+    sizes
+        .iter()
+        .map(|&n| {
+            let mut rng = Rng::new(seed ^ (n as u64).wrapping_mul(0x9E37_79B9_7F4A_7C15));
+            let mut run = |planted: bool, rng: &mut Rng| {
+                let mut excl = 0usize;
+                for _ in 0..draws {
+                    let mut gen = |state_half: bool, rng: &mut Rng| -> Vec<f64> {
+                        (0..n)
+                            .map(|_| {
+                                let p = 0.1 + 0.8 * rng.unit();
+                                let y = if rng.coin(p) { 1.0 } else { 0.0 };
+                                let q = if state_half { 0.5 } else { p };
+                                (q - y) * (q - y)
+                            })
+                            .collect()
+                    };
+                    let a = gen(false, rng);
+                    let b = gen(planted, rng);
+                    let mut diffs = Vec::with_capacity(boot);
+                    for _ in 0..boot {
+                        let ma: f64 = (0..n).map(|_| a[rng.below(n)]).sum::<f64>() / n as f64;
+                        let mb: f64 = (0..n).map(|_| b[rng.below(n)]).sum::<f64>() / n as f64;
+                        diffs.push((mb - ma) / 0.25);
+                    }
+                    diffs.sort_by(|x, y| x.partial_cmp(y).expect("no NaN"));
+                    let lo = diffs[(0.025 * boot as f64) as usize];
+                    let hi = diffs[((0.975 * boot as f64) as usize).min(boot - 1)];
+                    if lo > 0.0 || hi < 0.0 {
+                        excl += 1;
+                    }
+                }
+                excl as f64 / draws as f64
+            };
+            let power = run(true, &mut rng);
+            let null_exclusion = run(false, &mut rng);
+            BrierGapRow {
+                per_source: n,
+                power,
+                null_exclusion,
+                draws,
+            }
+        })
+        .collect()
+}
+
+#[cfg(test)]
+mod brier_gap_power_tests {
+    use super::*;
+
+    #[test]
+    fn deterministic_and_power_grows() {
+        let a = brier_gap_power(7, &[20], 20, 100);
+        assert_eq!(a, brier_gap_power(7, &[20], 20, 100));
+        let r = brier_gap_power(7, &[20, 200], 40, 200);
+        assert!(r[1].power > r[0].power);
+        assert!(r[1].null_exclusion <= 0.3);
+    }
+}
+
 // ---------------------------------------------------------------- lapse misfit
 
 #[derive(Debug, Clone, PartialEq)]

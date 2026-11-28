@@ -75,6 +75,10 @@ power rates above are therefore not produced by the interval method alone.
 This is a simulation, one finite world, and says nothing about any real claim
 set.
 
+## The source-gap power audit
+
+`results/798-brier-gap-power.json` plants a Brier-skill gap between a source that states each claim's true chance and a source that says 0.5, 200 draws per size. The 1000-resample interval on the skill difference excludes zero in 0.31 of draws at 20 claims per source, 0.56 at 50 and 0.81 at 100. With no planted gap the exclusion rate is 0.075 at 20 and 50 claims per source and 0.09 at 100. This is a simulation; it sets a rough minimum claim count per source before two real sources are compared on skill, and scores no real source.
+
 ## The aggregation audit
 
 `results/294-aggregation-audit.json` draws 15 resolved claims from the same

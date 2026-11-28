@@ -349,3 +349,14 @@ Motivation: open question 10 asks whether the on-time fraction differs between c
 - Falsifier: power at 20 per class below 0.30 or at least 0.60, or null rejection above 0.07, at seed 7.
 - Command: `cargo run --release --locked -- class-gap-power --seed 7 --draws 1000 --out results/684-class-gap-power.json`
 - Limit: on-time outcomes are independent Bernoulli draws; one planted gap; no real claim is scored. An exact test on small counts is conservative.
+
+## 2026-11-28T03:29:36Z brier-gap-power proposal:76736ed0bc6634b680e959553c0120887a8037f1ff93b00b21c283db7dc6ddbc
+
+Motivation: open question 11 asks whether sources differ in Brier skill. This section fixes a SIMULATED check of how many claims per source a bootstrap interval on the skill difference needs to exclude zero, before any two real sources are compared on skill.
+
+- Hypothesis: with claim probabilities p uniform on 0.1 to 0.9, outcomes Bernoulli(p), source A stating p and source B stating 0.5 (planted skill gap about 0.213), a 95% percentile bootstrap interval (1000 resamples, each source resampled independently) on the difference in Brier skill excludes zero in at least 0.20 and fewer than 0.60 of 200 seeded draws at 50 claims per source, while at zero planted gap (both state p, on separate claim sets) the exclusion rate at 50 per source stays at or below 0.08. Sizes 20, 50, 100 claims per source.
+- Metric: `/power_at_50_per_source`; the null rate is `/null_exclusion_at_50_per_source`.
+- Expected: power between 0.20 and 0.60; null exclusion at most 0.08.
+- Falsifier: power at 50 per source below 0.20 or at least 0.60, or null exclusion above 0.08, at seed 7.
+- Command: `cargo run --release --locked -- brier-gap-power --seed 7 --draws 200 --out results/798-brier-gap-power.json`
+- Limit: independent claims, one planted gap, outcomes drawn from the stated chance; no real source or claim is scored.
