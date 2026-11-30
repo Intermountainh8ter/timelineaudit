@@ -3470,3 +3470,113 @@ mod slip_cluster_null_tests {
         assert!((0.0..=1.0).contains(&a[0].independent));
     }
 }
+
+/// Result of `slip_cluster_boot` for one class size.
+#[derive(Debug, Clone, PartialEq)]
+pub struct SlipClusterBootRow {
+    pub per_class: usize,
+    pub cluster_null: f64,
+    pub claim_null: f64,
+    pub cluster_power: f64,
+    pub claim_power: f64,
+}
+
+/// Two-stage cluster bootstrap: resample whole sources, then claims within
+/// each drawn source. `groups` holds each class's claims by source.
+fn cluster_gap_excludes_zero(a: &[Vec<f64>], b: &[Vec<f64>], boot: usize, rng: &mut Rng) -> bool {
+    let draw = |g: &[Vec<f64>], rng: &mut Rng| -> Vec<f64> {
+        let mut out = Vec::new();
+        for _ in 0..g.len() {
+            let src = &g[rng.below(g.len())];
+            for _ in 0..src.len() {
+                out.push(src[rng.below(src.len())]);
+            }
+        }
+        out
+    };
+    let mut diffs = Vec::with_capacity(boot);
+    for _ in 0..boot {
+        let mut ra = draw(a, rng);
+        let mut rb = draw(b, rng);
+        diffs.push(median(&mut rb) - median(&mut ra));
+    }
+    diffs.sort_by(|x, y| x.partial_cmp(y).expect("no NaN"));
+    let lo = diffs[(0.025 * boot as f64) as usize];
+    let hi = diffs[((0.975 * boot as f64) as usize).min(boot - 1)];
+    lo > 0.0 || hi < 0.0
+}
+
+/// SIMULATED. Each class has 4 sources with a Normal(0, 3) offset shared by
+/// its claims plus Normal(0, 3) claim noise; class b is shifted by `gap` for
+/// the power arm (0 for the null arm). On the same draws, compares the
+/// cluster bootstrap with the independent-claim bootstrap.
+pub fn slip_cluster_boot(
+    seed: u64,
+    sizes: &[usize],
+    draws: usize,
+    boot: usize,
+    gap: f64,
+) -> Vec<SlipClusterBootRow> {
+    const SOURCES: usize = 4;
+    sizes
+        .iter()
+        .map(|&n| {
+            let mut rng = Rng::new(seed ^ (n as u64).wrapping_mul(0x9E37_79B9_7F4A_7C15));
+            let mut run = |shift: f64| -> (f64, f64) {
+                let (mut ec, mut ei) = (0usize, 0usize);
+                for _ in 0..draws {
+                    let mut class = |rng: &mut Rng, shift: f64| -> Vec<Vec<f64>> {
+                        let mut g: Vec<Vec<f64>> = vec![Vec::new(); SOURCES];
+                        let offsets: Vec<f64> = (0..SOURCES).map(|_| 3.0 * gauss(rng)).collect();
+                        for i in 0..n {
+                            let s = i * SOURCES / n;
+                            g[s].push(shift + offsets[s] + 3.0 * gauss(rng));
+                        }
+                        g
+                    };
+                    let a = class(&mut rng, 0.0);
+                    let b = class(&mut rng, shift);
+                    if cluster_gap_excludes_zero(&a, &b, boot, &mut rng) {
+                        ec += 1;
+                    }
+                    let fa: Vec<f64> = a.concat();
+                    let fb: Vec<f64> = b.concat();
+                    if gap_excludes_zero(&fa, &fb, boot, &mut rng) {
+                        ei += 1;
+                    }
+                }
+                (ec as f64 / draws as f64, ei as f64 / draws as f64)
+            };
+            let (cluster_null, claim_null) = run(0.0);
+            let (cluster_power, claim_power) = run(gap);
+            SlipClusterBootRow {
+                per_class: n,
+                cluster_null,
+                claim_null,
+                cluster_power,
+                claim_power,
+            }
+        })
+        .collect()
+}
+
+#[cfg(test)]
+mod slip_cluster_boot_tests {
+    use super::*;
+
+    #[test]
+    fn deterministic_and_bounded() {
+        let a = slip_cluster_boot(7, &[20], 20, 100, 3.0);
+        assert_eq!(a, slip_cluster_boot(7, &[20], 20, 100, 3.0));
+        let r = &a[0];
+        for v in [r.cluster_null, r.claim_null, r.cluster_power, r.claim_power] {
+            assert!((0.0..=1.0).contains(&v));
+        }
+    }
+
+    #[test]
+    fn huge_gap_is_detected() {
+        let r = slip_cluster_boot(7, &[40], 20, 200, 300.0);
+        assert!(r[0].claim_power > 0.9);
+    }
+}

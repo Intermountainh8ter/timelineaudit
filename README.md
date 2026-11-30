@@ -341,3 +341,7 @@ a simulation; no real horizon is scored.
 ## The source-clustering audit
 
 `results/1177-slip-cluster-null.json` gives each simulated class 4 sources with a shared slip offset (sd 3.0 months) plus claim noise (sd 3.0 months), no planted gap, 200 draws. The independent-claim 1000-resample interval on the median-slip gap excludes zero in 0.165 of draws at 20 claims per class and 0.365 at 40. The control with the same total variance and independent claims excludes zero in 0.025 at 20 and 0.04 at 40. The pre-registered range for the clustered rate at 20 claims was 0.18 to 0.45, so that hypothesis is refuted at seed 7 (0.165 is below it), though the clustered rate is still far above the control. This is a simulation; it scores no real claim.
+
+## The cluster-bootstrap audit
+
+`results/1179-slip-cluster-boot.json` uses the same simulated classes as the source-clustering audit (4 sources per class, offset sd 3.0 months, claim noise sd 3.0 months), 200 draws, and builds two 1000-resample intervals on the median-slip gap from the same draws: one that resamples whole sources and then claims within them, and one that resamples claims independently. With no planted gap at 20 claims per class the cluster interval excludes zero in 0.05 of draws against 0.13 for the claim-level interval, so the pre-registered range of 0.04 to 0.16 and the 0.03 margin both held. With a planted 3.0-month gap the cluster interval excludes zero in 0.215 of draws against 0.435, a power cost of 0.22. This is a simulation with 4 sources per class; it scores no real claim.

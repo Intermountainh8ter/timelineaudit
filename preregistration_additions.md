@@ -437,3 +437,14 @@ Motivation: open question 10 compares median slip between claim classes, and cla
 - Falsifier: clustered null exclusion below 0.18 or above 0.45, or independent control above 0.10, at seed 7.
 - Command: `cargo run --release --locked -- slip-cluster-null --seed 7 --draws 200 --out results/1177-slip-cluster-null.json`
 - Limit: normal offsets and noise, one offset spread, 4 sources per class, no planted gap, no censoring; no real claim is scored.
+
+## 2026-11-30T14:19:28Z slip-cluster-boot proposal:260d772f5f6b3cd522352baeaf78d8f6afa4512d094529b306a6b37386fe5e6a
+
+Motivation: iteration 1177 found that source clustering inflates the false-exclusion rate of the independent-claim bootstrap interval on the between-class median-slip gap. This section fixes a SIMULATED check of whether resampling whole sources (cluster bootstrap) restores the nominal rate, and what it costs in power.
+
+- Hypothesis: with slip in months equal to a source offset Normal(0, 3) plus claim noise Normal(0, 3), 4 sources per class with 5 claims each (20 claims per class), no planted gap, a 95% percentile bootstrap interval (1000 resamples) that resamples whole sources within each class, then claims within sources, on the difference in median slip excludes zero in 0.04 to 0.16 of 200 seeded draws, at least 0.03 below the claim-level rate recomputed on the same draws, and with a planted gap of 3 months the cluster interval excludes zero in at least 0.10 fewer draws than an independent-claim interval would on the same draws (a power cost).
+- Metric: `/cluster_boot_null_exclusion_at_20_per_class`; comparisons are `/claim_level_null_exclusion_at_20_per_class`, `/cluster_boot_power_at_20_per_class` and `/claim_level_power_at_20_per_class`.
+- Expected: cluster-bootstrap null exclusion between 0.04 and 0.16, at least 0.03 below the claim-level rate on the same draws.
+- Falsifier: cluster-bootstrap null exclusion below 0.04 or above 0.16, or less than 0.03 below the claim-level exclusion rate on the same draws, at seed 7.
+- Command: `cargo run --release --locked -- slip-cluster-boot --seed 7 --draws 200 --out results/1179-slip-cluster-boot.json`
+- Limit: normal offsets and noise, one offset spread, 4 sources per class, one planted gap, no censoring; no real claim is scored.
