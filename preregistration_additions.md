@@ -393,3 +393,14 @@ Motivation: open question 10 compares median slip between claim classes, and ove
 - Falsifier: power at 20 per class below 0.30 or at least 0.80, or null exclusion above 0.10, at seed 7.
 - Command: `cargo run --release --locked -- slip-gap-censored-power --seed 7 --draws 200 --out results/1170-slip-gap-censored-power.json`
 - Limit: independent normal slips, one planted gap, one cap; no real claim is scored.
+
+## 2026-11-30T13:40:20Z slip-spread-null proposal:7e459136d995fbdc5f05a133571ca7d85f69631a485b3f9b554b6516b104cb16
+
+Motivation: open question 10 compares median slip between claim classes, and classes may differ in spread as well as location. This section fixes a SIMULATED check of whether unequal slip spread with the same true median inflates the false-exclusion rate of the bootstrap interval on the between-class median-slip gap.
+
+- Hypothesis: with slip in months drawn Normal(0, 3) for one class and Normal(0, 9) for the other (same median, no planted gap, spread ratio 3), a 95% percentile bootstrap interval (1000 resamples, each class resampled independently) on the difference in median slip excludes zero in at most 0.12 of 200 seeded draws at 20 claims per class and at most 0.12 at 10 claims per class, and with a planted gap of 3.0 months added to the wide class the exclusion rate at 20 per class is at least 0.10 and below 0.50. Sizes 10, 20, 40 claims per class.
+- Metric: `/null_exclusion_at_20_per_class`; the planted-gap rate is `/power_at_20_per_class`.
+- Expected: null exclusion at 20 per class between 0.02 and 0.12; power between 0.10 and 0.50.
+- Falsifier: null exclusion at 20 per class above 0.12 at seed 7, or planted-gap power at 20 per class outside 0.10 to 0.50.
+- Command: `cargo run --release --locked -- slip-spread-null --seed 7 --draws 200 --out results/1172-slip-spread-null.json`
+- Limit: independent normal slips, one spread ratio, one planted gap, no censoring; no real claim is scored.

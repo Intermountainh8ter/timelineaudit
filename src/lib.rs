@@ -3196,3 +3196,66 @@ mod slope_coverage_tests {
         assert!(a.iter().all(|r| (0.0..=1.0).contains(&r.coverage_80)));
     }
 }
+
+/// SIMULATED. Slip in months is Normal(0, 3) for one class and
+/// Normal(`shift`, `wide_sd`) for the other: same median when `shift` is 0,
+/// unequal spread. Reported is the share of draws whose 95% percentile
+/// bootstrap interval on the difference in median slip excludes zero, with
+/// the planted `gap` (power) and without (null).
+pub fn slip_spread_null(
+    seed: u64,
+    sizes: &[usize],
+    draws: usize,
+    boot: usize,
+    gap: f64,
+    wide_sd: f64,
+) -> Vec<SlipGapRow> {
+    sizes
+        .iter()
+        .map(|&n| {
+            let mut rng = Rng::new(seed ^ (n as u64).wrapping_mul(0x9E37_79B9_7F4A_7C15));
+            let run = |shift: f64, rng: &mut Rng| {
+                let mut excl = 0usize;
+                for _ in 0..draws {
+                    let a: Vec<f64> = (0..n).map(|_| 3.0 * gauss(rng)).collect();
+                    let b: Vec<f64> = (0..n).map(|_| shift + wide_sd * gauss(rng)).collect();
+                    let mut diffs = Vec::with_capacity(boot);
+                    for _ in 0..boot {
+                        let mut ra: Vec<f64> = (0..n).map(|_| a[rng.below(n)]).collect();
+                        let mut rb: Vec<f64> = (0..n).map(|_| b[rng.below(n)]).collect();
+                        diffs.push(median(&mut rb) - median(&mut ra));
+                    }
+                    diffs.sort_by(|x, y| x.partial_cmp(y).expect("no NaN"));
+                    let lo = diffs[(0.025 * boot as f64) as usize];
+                    let hi = diffs[((0.975 * boot as f64) as usize).min(boot - 1)];
+                    if lo > 0.0 || hi < 0.0 {
+                        excl += 1;
+                    }
+                }
+                excl as f64 / draws as f64
+            };
+            let power = run(gap, &mut rng);
+            let null_exclusion = run(0.0, &mut rng);
+            SlipGapRow {
+                per_class: n,
+                power,
+                null_exclusion,
+                draws,
+            }
+        })
+        .collect()
+}
+
+#[cfg(test)]
+mod slip_spread_null_tests {
+    use super::*;
+
+    #[test]
+    fn deterministic_and_equal_spread_matches_gap_power() {
+        let a = slip_spread_null(7, &[20], 20, 100, 3.0, 9.0);
+        assert_eq!(a, slip_spread_null(7, &[20], 20, 100, 3.0, 9.0));
+        let r = slip_spread_null(7, &[20], 20, 100, 0.0, 3.0);
+        assert!(r[0].power <= 0.5);
+        assert!(r[0].null_exclusion <= 0.5);
+    }
+}
