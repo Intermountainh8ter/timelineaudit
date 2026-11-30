@@ -329,3 +329,7 @@ a simulation; no real horizon is scored.
 ## The unequal-spread audit
 
 `results/1172-slip-spread-null.json` draws slip in months from Normal(0, 3) for one class and Normal(0, 9) for the other, so the true medians are equal and only the spread differs, 200 draws per size. The 1000-resample interval on the difference in median slip excludes zero in 0.025 of draws at 20 claims per class, 0.065 at 10 and 0.08 at 40. With a planted gap of 3.0 months added to the wide class the exclusion rate is 0.215 at 20 claims per class, 0.165 at 10 and 0.32 at 40. This is a simulation; unequal spread did not inflate false exclusions here, and the planted gap is hard to detect at these sizes. It scores no real claim.
+
+## The unequal-class-size audit
+
+`results/1173-slip-gap-unequal-n.json` plants a 3.0-month median-slip gap between two classes with the same spread, 200 draws. The 1000-resample interval on the gap excludes zero in 0.625 of draws with 10 claims in one class and 40 in the other, against 0.81 with 25 and 25. With no planted gap the exclusion rate is 0.045 at 10 vs 40 and 0.035 at 25 vs 25. This is a simulation; it scores no real claim.

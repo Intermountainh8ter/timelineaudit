@@ -3259,3 +3259,53 @@ mod slip_spread_null_tests {
         assert!(r[0].null_exclusion <= 0.5);
     }
 }
+
+/// SIMULATED. Slip in months is Normal(0, 3) for class A (`na` claims) and
+/// Normal(`shift`, 3) for class B (`nb` claims). Returns the share of draws
+/// whose 95% percentile bootstrap interval on the difference in median slip
+/// excludes zero, with the planted `gap` (power) and without (null).
+pub fn slip_gap_unequal_n(
+    seed: u64,
+    na: usize,
+    nb: usize,
+    draws: usize,
+    boot: usize,
+    gap: f64,
+) -> (f64, f64) {
+    let mut rng = Rng::new(seed ^ ((na * 1000 + nb) as u64).wrapping_mul(0x9E37_79B9_7F4A_7C15));
+    let mut run = |shift: f64| {
+        let mut excl = 0usize;
+        for _ in 0..draws {
+            let a: Vec<f64> = (0..na).map(|_| 3.0 * gauss(&mut rng)).collect();
+            let b: Vec<f64> = (0..nb).map(|_| shift + 3.0 * gauss(&mut rng)).collect();
+            let mut diffs = Vec::with_capacity(boot);
+            for _ in 0..boot {
+                let mut ra: Vec<f64> = (0..na).map(|_| a[rng.below(na)]).collect();
+                let mut rb: Vec<f64> = (0..nb).map(|_| b[rng.below(nb)]).collect();
+                diffs.push(median(&mut rb) - median(&mut ra));
+            }
+            diffs.sort_by(|x, y| x.partial_cmp(y).expect("no NaN"));
+            let lo = diffs[(0.025 * boot as f64) as usize];
+            let hi = diffs[((0.975 * boot as f64) as usize).min(boot - 1)];
+            if lo > 0.0 || hi < 0.0 {
+                excl += 1;
+            }
+        }
+        excl as f64 / draws as f64
+    };
+    let power = run(gap);
+    let null = run(0.0);
+    (power, null)
+}
+
+#[cfg(test)]
+mod slip_gap_unequal_n_tests {
+    use super::*;
+
+    #[test]
+    fn deterministic_and_bounded() {
+        let a = slip_gap_unequal_n(7, 10, 40, 20, 100, 3.0);
+        assert_eq!(a, slip_gap_unequal_n(7, 10, 40, 20, 100, 3.0));
+        assert!((0.0..=1.0).contains(&a.0) && (0.0..=1.0).contains(&a.1));
+    }
+}

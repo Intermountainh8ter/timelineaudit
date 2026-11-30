@@ -404,3 +404,14 @@ Motivation: open question 10 compares median slip between claim classes, and cla
 - Falsifier: null exclusion at 20 per class above 0.12 at seed 7, or planted-gap power at 20 per class outside 0.10 to 0.50.
 - Command: `cargo run --release --locked -- slip-spread-null --seed 7 --draws 200 --out results/1172-slip-spread-null.json`
 - Limit: independent normal slips, one spread ratio, one planted gap, no censoring; no real claim is scored.
+
+## 2026-11-30T13:44:27Z slip-gap-unequal-n proposal:f77971dfb5197812396bf218ad9f94a421cbabb4422c7a91073b663953b44784
+
+Motivation: open question 10 compares median slip between claim classes, and real classes differ in size. This section fixes a SIMULATED check of whether unequal claim counts (10 vs 40) cost power or inflate false exclusion in the bootstrap interval on the between-class median-slip gap, against an equal split of the same 50 claims.
+
+- Hypothesis: with slip in months drawn Normal(0, 3) for one class and Normal(3, 3) for the other, a 95% percentile bootstrap interval (1000 resamples, each class resampled independently) on the difference in median slip excludes zero in at least 0.35 and at most 0.75 of 200 seeded draws with 10 claims in one class and 40 in the other, at least 0.10 below the exclusion rate at 25 vs 25 claims, while at zero planted gap the 10 vs 40 exclusion rate stays at or below 0.12.
+- Metric: `/power_10_vs_40`; the comparison is `/power_25_vs_25` and the null rate is `/null_exclusion_10_vs_40`.
+- Expected: power_10_vs_40 between 0.35 and 0.75 and at least 0.10 below power_25_vs_25; null exclusion at 10 vs 40 at most 0.12.
+- Falsifier: power_10_vs_40 outside 0.35 to 0.75, or less than 0.10 below power_25_vs_25, or null exclusion at 10 vs 40 above 0.12, at seed 7.
+- Command: `cargo run --release --locked -- slip-gap-unequal-n --seed 7 --draws 200 --out results/1173-slip-gap-unequal-n.json`
+- Limit: independent normal slips, one planted gap, one split, no censoring; no real claim is scored.
