@@ -448,3 +448,16 @@ Motivation: iteration 1177 found that source clustering inflates the false-exclu
 - Falsifier: cluster-bootstrap null exclusion below 0.04 or above 0.16, or less than 0.03 below the claim-level exclusion rate on the same draws, at seed 7.
 - Command: `cargo run --release --locked -- slip-cluster-boot --seed 7 --draws 200 --out results/1179-slip-cluster-boot.json`
 - Limit: normal offsets and noise, one offset spread, 4 sources per class, one planted gap, no censoring; no real claim is scored.
+
+## 2026-11-30T15:21:01Z claim-status proposal:042ef7e8c56ac4f8606398f16b89e3c19888f83ec095a537a2f3d73e23525037
+
+Motivation: open question 10 needs every dated, checkable claim extracted by rule. This section fixes the extraction rule and the status rule for the section "Looking ahead to 2026 and beyond" (pending items, due by the end of 2026) of the AI Futures grading post of 2026-02-12 (https://blog.aifutures.org/p/grading-ai-2027s-2025-predictions), read live on 2026-11-30.
+
+- Extraction rule: every sentence of that section that states a quantity or event for the end of 2026 (or "by 2026") is one claim. The row "Other benchmarks" states no end-of-2026 prediction and yields none. Quoted fragments are stored verbatim in claims/aif-2026-pending.tsv.
+- Status rule, written before any lookup, as of 2026-11-30: resolved = a public source dated on or before the as-of date reports the measured end-of-2026 value for that quantity; uncheckable = a public source dated on or before the as-of date says the measuring instrument for that quantity is unreliable and is being redesigned; open = neither. The due date (2026-12-31) is after the as-of date, so no claim can be graded hit or miss by this command.
+- Hypothesis: at least 3 claims are extracted, none is resolved, and the software R&D uplift claim is uncheckable because the METR uplift update (2026-02-24, https://metr.org/blog/2026-02-24-uplift-update/) says the estimate is likely a bad proxy and the study design is being changed.
+- Metric: `/claims/count_by_status_and_type/not_resolved_total` (open plus uncheckable); comparison `/claims/n_claims` and `/claims/count_by_status_and_type/resolved_total`.
+- Expected: not_resolved_total between 3 and 12 and equal to n_claims, resolved_total 0.
+- Falsifier: any claim resolved, fewer than 3 claims extractable, or no claim uncheckable.
+- Command: `cargo run --release --locked -- claim-status --claims claims/aif-2026-pending.tsv --as-of 2026-11-30 --seed 7 --out results/1193-claim-status.json`
+- Limit: one post, status judged by the rule above from two public pages; no claim is graded hit or miss and no timing or Brier score is computed.

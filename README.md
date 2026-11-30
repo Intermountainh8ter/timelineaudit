@@ -345,3 +345,7 @@ a simulation; no real horizon is scored.
 ## The cluster-bootstrap audit
 
 `results/1179-slip-cluster-boot.json` uses the same simulated classes as the source-clustering audit (4 sources per class, offset sd 3.0 months, claim noise sd 3.0 months), 200 draws, and builds two 1000-resample intervals on the median-slip gap from the same draws: one that resamples whole sources and then claims within them, and one that resamples claims independently. With no planted gap at 20 claims per class the cluster interval excludes zero in 0.05 of draws against 0.13 for the claim-level interval, so the pre-registered range of 0.04 to 0.16 and the 0.03 margin both held. With a planted 3.0-month gap the cluster interval excludes zero in 0.215 of draws against 0.435, a power cost of 0.22. This is a simulation with 4 sources per class; it scores no real claim.
+
+## The claim-status count
+
+`results/1193-claim-status.json` applies the extraction rule in `preregistration_additions.md` to the "Looking ahead to 2026 and beyond" section of the AI Futures grading post of 2026-02-12, as of 2026-11-30. It extracts 4 claims, all due after the as-of date: 0 resolved, 3 open and 1 uncheckable (the software R&D uplift claim, because the METR update of 2026-02-24 says its estimate is likely a bad proxy and the study design is being changed). No claim is graded hit or miss and no score is computed; the status of each claim is a judgement under the written rule.

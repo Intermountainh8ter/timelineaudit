@@ -3580,3 +3580,78 @@ mod slip_cluster_boot_tests {
         assert!(r[0].claim_power > 0.9);
     }
 }
+
+/// One pending claim with a status assigned by the rule in
+/// `preregistration_additions.md`.
+pub struct PendingClaim {
+    pub id: String,
+    pub class: String,
+    pub due_on: i64,
+    pub status: String,
+}
+
+pub const PENDING_STATUSES: [&str; 3] = ["resolved", "open", "uncheckable"];
+
+/// Parse a tab-separated pending-claims file: id class due_on status
+/// evidence_date evidence_url quote. A resolved or uncheckable claim needs
+/// evidence dated on or before `as_of`; an open claim needs none.
+pub fn parse_pending(text: &str, as_of: i64) -> Result<Vec<PendingClaim>, String> {
+    let mut out = Vec::new();
+    for (i, line) in text.lines().enumerate() {
+        if line.trim().is_empty() || line.starts_with('#') {
+            continue;
+        }
+        let f: Vec<&str> = line.split('\t').collect();
+        if f.len() != 7 {
+            return Err(format!(
+                "line {}: expected 7 fields, got {}",
+                i + 1,
+                f.len()
+            ));
+        }
+        let status = f[3];
+        if !PENDING_STATUSES.contains(&status) {
+            return Err(format!("line {}: unknown status `{status}`", i + 1));
+        }
+        if status != "open" {
+            let d = parse_date(f[4]).map_err(|e| format!("line {}: evidence_date: {e}", i + 1))?;
+            if d > as_of {
+                return Err(format!("line {}: evidence is dated after as-of", i + 1));
+            }
+            if !f[5].starts_with("https://") {
+                return Err(format!("line {}: evidence_url missing", i + 1));
+            }
+        }
+        if f[6].trim().is_empty() {
+            return Err(format!("line {}: empty quote", i + 1));
+        }
+        out.push(PendingClaim {
+            id: f[0].to_string(),
+            class: f[1].to_string(),
+            due_on: parse_date(f[2]).map_err(|e| format!("line {}: due_on: {e}", i + 1))?,
+            status: status.to_string(),
+        });
+    }
+    Ok(out)
+}
+
+/// Counts per (class, status), sorted by class, plus totals.
+pub fn pending_counts(claims: &[PendingClaim]) -> Vec<(String, [usize; 3])> {
+    let mut classes: Vec<String> = claims.iter().map(|c| c.class.clone()).collect();
+    classes.sort();
+    classes.dedup();
+    classes
+        .into_iter()
+        .map(|cl| {
+            let mut n = [0usize; 3];
+            for c in claims.iter().filter(|c| c.class == cl) {
+                let k = PENDING_STATUSES
+                    .iter()
+                    .position(|s| *s == c.status)
+                    .unwrap();
+                n[k] += 1;
+            }
+            (cl, n)
+        })
+        .collect()
+}

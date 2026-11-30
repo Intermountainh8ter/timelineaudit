@@ -68,6 +68,9 @@ USAGE:
   timelineaudit flagged-runs --out <results.json> [--seed 7]
   timelineaudit slope-misfit-coverage --out <results.json> [--seed 7]
   timelineaudit lapse-misfit --out <results.json> [--seed 7]
+  timelineaudit claim-status --claims <pending.tsv> --as-of <YYYY-MM-DD> --out <results.json> [--seed 7]
+      Count pending claims by class and status (resolved, open, uncheckable).
+
   timelineaudit slip-cluster-boot --out <results.json> [--seed 7] [--draws 200] [--boot 1000]
   timelineaudit slip-cluster-null --out <results.json> [--seed 7] [--draws 200] [--boot 1000]
   timelineaudit slip-gap-rounded --out <results.json> [--seed 7] [--draws 200] [--boot 1000]
@@ -229,6 +232,56 @@ fn run() -> Result<(), String> {
     let clock = Instant::now();
 
     let body = match cmd.as_str() {
+        "claim-status" => {
+            let path = args.required("--claims")?.to_string();
+            let as_of = parse_date(args.required("--as-of")?)?;
+            let text = std::fs::read_to_string(&path).map_err(|e| format!("read {path}: {e}"))?;
+            let claims =
+                timelineaudit::parse_pending(&text, as_of).map_err(|e| format!("{path}: {e}"))?;
+            let counts = timelineaudit::pending_counts(&claims);
+            let total = |k: usize| counts.iter().map(|(_, n)| n[k]).sum::<usize>();
+            let rows: Vec<String> = counts
+                .iter()
+                .map(|(cl, n)| {
+                    format!(
+                        "      \"{}\": {{\"resolved\": {}, \"open\": {}, \"uncheckable\": {}}}",
+                        json_escape(cl),
+                        n[0],
+                        n[1],
+                        n[2]
+                    )
+                })
+                .collect();
+            let ids: Vec<String> = claims
+                .iter()
+                .map(|c| format!("\"{}\"", json_escape(&c.id)))
+                .collect();
+            let uncheckable: Vec<String> = claims
+                .iter()
+                .filter(|c| c.status == "uncheckable")
+                .map(|c| format!("\"{}\"", json_escape(&c.id)))
+                .collect();
+            let all_after = claims.iter().all(|c| c.due_on > as_of);
+            format!(
+                "  \"kind\": \"claim-status\",\n  \"simulated\": false,\n  \"as_of\": \"{}\",\n  \"claims\": {{\n    \"n_claims\": {},\n    \"ids\": [{}],\n    \"all_due_after_as_of\": {},\n    \"uncheckable_ids\": [{}],\n    \"count_by_status_and_type\": {{\n      \"resolved_total\": {},\n      \"open_total\": {},\n      \"uncheckable_total\": {},\n      \"not_resolved_total\": {},\n      \"by_class\": {{\n{}\n      }}\n    }}\n  }},\n{}",
+                format_date(as_of),
+                claims.len(),
+                ids.join(", "),
+                all_after,
+                uncheckable.join(", "),
+                total(0),
+                total(1),
+                total(2),
+                total(1) + total(2),
+                rows.join(",\n"),
+                provenance(
+                    started,
+                    seed,
+                    clock.elapsed().as_secs_f64(),
+                    "[{\"url\": \"https://blog.aifutures.org/p/grading-ai-2027s-2025-predictions\", \"license\": \"public blog post, quoted sentences only\"}, {\"url\": \"https://metr.org/blog/2026-02-24-uplift-update/\", \"license\": \"public blog post, quoted sentences only\"}]"
+                )
+            )
+        }
         "baselines" => {
             let n = args.number("--n", 400)? as usize;
             let as_of = parse_date(args.value("--as-of").unwrap_or("2026-01-01"))?;
