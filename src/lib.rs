@@ -2886,6 +2886,73 @@ mod slip_gap_power_tests {
     }
 }
 
+/// Like `slip_gap_power`, but every slip above `cap` is replaced by `cap`
+/// (an overdue claim known only to be at least that late).
+pub fn slip_gap_censored_power(
+    seed: u64,
+    sizes: &[usize],
+    draws: usize,
+    boot: usize,
+    gap: f64,
+    cap: f64,
+) -> Vec<SlipGapRow> {
+    sizes
+        .iter()
+        .map(|&n| {
+            let mut rng = Rng::new(seed ^ (n as u64).wrapping_mul(0x9E37_79B9_7F4A_7C15));
+            let mut run = |shift: f64, rng: &mut Rng| {
+                let mut excl = 0usize;
+                for _ in 0..draws {
+                    let a: Vec<f64> = (0..n).map(|_| (3.0 * gauss(rng)).min(cap)).collect();
+                    let b: Vec<f64> = (0..n)
+                        .map(|_| (shift + 3.0 * gauss(rng)).min(cap))
+                        .collect();
+                    let mut diffs = Vec::with_capacity(boot);
+                    for _ in 0..boot {
+                        let mut ra: Vec<f64> = (0..n).map(|_| a[rng.below(n)]).collect();
+                        let mut rb: Vec<f64> = (0..n).map(|_| b[rng.below(n)]).collect();
+                        diffs.push(median(&mut rb) - median(&mut ra));
+                    }
+                    diffs.sort_by(|x, y| x.partial_cmp(y).expect("no NaN"));
+                    let lo = diffs[(0.025 * boot as f64) as usize];
+                    let hi = diffs[((0.975 * boot as f64) as usize).min(boot - 1)];
+                    if lo > 0.0 || hi < 0.0 {
+                        excl += 1;
+                    }
+                }
+                excl as f64 / draws as f64
+            };
+            let power = run(gap, &mut rng);
+            let null_exclusion = run(0.0, &mut rng);
+            SlipGapRow {
+                per_class: n,
+                power,
+                null_exclusion,
+                draws,
+            }
+        })
+        .collect()
+}
+
+#[cfg(test)]
+mod slip_gap_censored_power_tests {
+    use super::*;
+
+    #[test]
+    fn deterministic_and_bounded() {
+        let a = slip_gap_censored_power(7, &[20], 20, 100, 3.0, 4.0);
+        assert_eq!(a, slip_gap_censored_power(7, &[20], 20, 100, 3.0, 4.0));
+        assert!((0.0..=1.0).contains(&a[0].power));
+        assert!((0.0..=1.0).contains(&a[0].null_exclusion));
+    }
+
+    #[test]
+    fn huge_cap_matches_uncapped() {
+        let a = slip_gap_censored_power(7, &[10], 10, 50, 3.0, 1e9);
+        assert_eq!(a, slip_gap_power(7, &[10], 10, 50, 3.0));
+    }
+}
+
 // ---------------------------------------------------------------- slip outlier null
 
 #[derive(Debug, Clone, PartialEq)]

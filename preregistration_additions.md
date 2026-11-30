@@ -382,3 +382,14 @@ Motivation: open question 10 compares median slip between claim classes. This se
 - Falsifier: median exclusion above 0.12, or mean exclusion below 0.30, at 50 claims per class at seed 7.
 - Command: `cargo run --release --locked -- slip-outlier-null --seed 7 --draws 200 --out results/1169-slip-outlier-null.json`
 - Limit: independent normal slips, one outlier share and size, no censoring; no real claim is scored.
+
+## 2026-11-30T13:26:52Z slip-gap-censored-power proposal:f6bc0db63c4091473f2e5d54b6ad6f350e3bc0481af80cd04966b5fa2c854246
+
+Motivation: open question 10 compares median slip between claim classes, and overdue claims are known only to be at least some months late. This section fixes a SIMULATED check of how much capping overdue slips at a lower bound shrinks the power of the bootstrap interval on the between-class median-slip gap.
+
+- Hypothesis: with slip in months drawn Normal(0, 3) for one class and Normal(3, 3) for the other (planted median gap 3.0 months), and every slip above +4 months replaced by the cap +4, a 95% percentile bootstrap interval (1000 resamples, each class resampled independently) on the difference in median slip excludes zero in at least 0.30 and fewer than 0.80 of 200 seeded draws at 20 claims per class, while at zero planted gap (both Normal(0, 3), same cap) the exclusion rate at 20 per class stays at or below 0.10. Sizes 10, 20, 40 claims per class.
+- Metric: `/power_at_20_per_class`; the null rate is `/null_exclusion_at_20_per_class`.
+- Expected: power between 0.30 and 0.80; null exclusion at most 0.10.
+- Falsifier: power at 20 per class below 0.30 or at least 0.80, or null exclusion above 0.10, at seed 7.
+- Command: `cargo run --release --locked -- slip-gap-censored-power --seed 7 --draws 200 --out results/1170-slip-gap-censored-power.json`
+- Limit: independent normal slips, one planted gap, one cap; no real claim is scored.
