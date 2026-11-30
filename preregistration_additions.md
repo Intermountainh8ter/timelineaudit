@@ -371,3 +371,14 @@ Motivation: open question 10 asks whether timing slip differs between capability
 - Falsifier: power at 20 per class below 0.50 or at least 0.90, or null exclusion above 0.10, at seed 7.
 - Command: `cargo run --release --locked -- slip-gap-power --seed 7 --draws 200 --out results/1163-slip-gap-power.json`
 - Limit: independent normal slips, one planted gap, no censoring of overdue claims; no real claim is scored.
+
+## 2026-11-30T13:22:38Z slip-outlier-null proposal:66025d20b48d89c91f4231a06601d82eeb24f97fec8c644cccaabca76db40ba0
+
+Motivation: open question 10 compares median slip between claim classes. This section fixes a SIMULATED check of whether a few extreme-late claims in one class make a mean-based slip-gap interval reject a true null while the median-based interval stays near its nominal rate.
+
+- Hypothesis: with slip in months drawn Normal(0, 3) in both classes (no planted gap) and 10% of claims in the second class replaced by a +24-month outlier, a 95% percentile bootstrap interval (1000 resamples, each class resampled independently) on the difference in MEAN slip excludes zero in at least 0.30 of 200 draws at 50 claims per class, while the interval on the difference in MEDIAN slip excludes zero in at most 0.12 of draws.
+- Metric: `/median_null_exclusion_at_50_per_class`; the mean rate is `/mean_null_exclusion_at_50_per_class`.
+- Expected: median exclusion at most 0.12; mean exclusion at least 0.30.
+- Falsifier: median exclusion above 0.12, or mean exclusion below 0.30, at 50 claims per class at seed 7.
+- Command: `cargo run --release --locked -- slip-outlier-null --seed 7 --draws 200 --out results/1169-slip-outlier-null.json`
+- Limit: independent normal slips, one outlier share and size, no censoring; no real claim is scored.

@@ -2886,6 +2886,83 @@ mod slip_gap_power_tests {
     }
 }
 
+// ---------------------------------------------------------------- slip outlier null
+
+#[derive(Debug, Clone, PartialEq)]
+pub struct SlipOutlierRow {
+    pub per_class: usize,
+    pub median_null_exclusion: f64,
+    pub mean_null_exclusion: f64,
+    pub draws: usize,
+}
+
+/// SIMULATED. Slip in months is Normal(0, 3) in both classes (no planted
+/// gap); in the second class a share `outlier_share` of claims is replaced
+/// by `outlier` months. Percentile bootstrap (each class resampled
+/// independently) on the difference in median and in mean slip; reported is
+/// the share of draws whose interval excludes zero.
+pub fn slip_outlier_null(
+    seed: u64,
+    sizes: &[usize],
+    draws: usize,
+    boot: usize,
+    outlier_share: f64,
+    outlier: f64,
+) -> Vec<SlipOutlierRow> {
+    sizes
+        .iter()
+        .map(|&n| {
+            let mut rng = Rng::new(seed ^ (n as u64).wrapping_mul(0x9E37_79B9_7F4A_7C15));
+            let k = ((outlier_share * n as f64).round() as usize).min(n);
+            let (mut med_excl, mut mean_excl) = (0usize, 0usize);
+            for _ in 0..draws {
+                let a: Vec<f64> = (0..n).map(|_| 3.0 * gauss(&mut rng)).collect();
+                let mut b: Vec<f64> = (0..n).map(|_| 3.0 * gauss(&mut rng)).collect();
+                for v in b.iter_mut().take(k) {
+                    *v = outlier;
+                }
+                let mut md = Vec::with_capacity(boot);
+                let mut mn = Vec::with_capacity(boot);
+                for _ in 0..boot {
+                    let mut ra: Vec<f64> = (0..n).map(|_| a[rng.below(n)]).collect();
+                    let mut rb: Vec<f64> = (0..n).map(|_| b[rng.below(n)]).collect();
+                    mn.push(rb.iter().sum::<f64>() / n as f64 - ra.iter().sum::<f64>() / n as f64);
+                    md.push(median(&mut rb) - median(&mut ra));
+                }
+                for (v, excl) in [(&mut md, &mut med_excl), (&mut mn, &mut mean_excl)] {
+                    v.sort_by(|x, y| x.partial_cmp(y).expect("no NaN"));
+                    let lo = v[(0.025 * boot as f64) as usize];
+                    let hi = v[((0.975 * boot as f64) as usize).min(boot - 1)];
+                    if lo > 0.0 || hi < 0.0 {
+                        *excl += 1;
+                    }
+                }
+            }
+            SlipOutlierRow {
+                per_class: n,
+                median_null_exclusion: med_excl as f64 / draws as f64,
+                mean_null_exclusion: mean_excl as f64 / draws as f64,
+                draws,
+            }
+        })
+        .collect()
+}
+
+#[cfg(test)]
+mod slip_outlier_null_tests {
+    use super::*;
+
+    #[test]
+    fn deterministic_and_mean_more_fragile() {
+        let a = slip_outlier_null(7, &[50], 20, 100, 0.1, 24.0);
+        assert_eq!(a, slip_outlier_null(7, &[50], 20, 100, 0.1, 24.0));
+        let r = slip_outlier_null(7, &[50], 40, 200, 0.1, 24.0);
+        assert!(r[0].mean_null_exclusion >= r[0].median_null_exclusion);
+        let clean = slip_outlier_null(7, &[50], 40, 200, 0.0, 24.0);
+        assert!(clean[0].mean_null_exclusion <= 0.3);
+    }
+}
+
 // ---------------------------------------------------------------- lapse misfit
 
 #[derive(Debug, Clone, PartialEq)]

@@ -317,3 +317,7 @@ a simulation; no real horizon is scored.
 ## The slip-gap power audit
 
 `results/1163-slip-gap-power.json` plants a 3.0-month gap in median slip between two classes of claim (slip in months Normal(0, 3) against Normal(3, 3)), 200 draws per size. The 1000-resample interval on the difference in median slip excludes zero in 0.715 of draws at 20 claims per class, 0.46 at 10 and 0.95 at 40. With no planted gap the exclusion rate is 0.025 at 20 claims per class and 0.08 at 40. This is a simulation; it sets a rough minimum claim count per class before capability claims are compared with other claims on slip, and scores no real claim.
+
+## The slip-outlier audit
+
+`results/1169-slip-outlier-null.json` plants no slip gap between two classes and replaces 0.1 of the second class with a 24.0-month outlier, 200 draws at 50 claims per class. The 1000-resample interval on the difference in median slip excludes zero in 0.11 of draws; the interval on the difference in mean slip excludes zero in 0.665. A median-based class comparison is therefore less moved by a few extreme-late claims than a mean-based one. This is a simulation with one outlier share and size; it scores no real claim.
