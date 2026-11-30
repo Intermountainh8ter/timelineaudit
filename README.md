@@ -313,3 +313,7 @@ a simulation; no real horizon is scored.
 ## The class-gap power audit
 
 `results/684-class-gap-power.json` plants an on-time probability of 0.6 in one claim class and 0.3 in another, and runs an exact two-sided permutation test on the difference in on-time fraction at alpha 0.05, 1000 draws per size. At 20 claims per class the test rejects in 0.358 of draws; at 40 claims per class in 0.716, and at 10 in 0.139. With no gap (0.45 in both) it rejects in 0.025 of draws at 20 claims per class. This is a simulation with independent outcomes and one planted gap; it sets a rough minimum number of claims per class and scores no real claim.
+
+## The slip-gap power audit
+
+`results/1163-slip-gap-power.json` plants a 3.0-month gap in median slip between two classes of claim (slip in months Normal(0, 3) against Normal(3, 3)), 200 draws per size. The 1000-resample interval on the difference in median slip excludes zero in 0.715 of draws at 20 claims per class, 0.46 at 10 and 0.95 at 40. With no planted gap the exclusion rate is 0.025 at 20 claims per class and 0.08 at 40. This is a simulation; it sets a rough minimum claim count per class before capability claims are compared with other claims on slip, and scores no real claim.

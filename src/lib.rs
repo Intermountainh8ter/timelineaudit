@@ -2815,6 +2815,77 @@ mod brier_gap_power_tests {
     }
 }
 
+// ---------------------------------------------------------------- slip gap power
+
+#[derive(Debug, Clone, PartialEq)]
+pub struct SlipGapRow {
+    pub per_class: usize,
+    pub power: f64,
+    pub null_exclusion: f64,
+    pub draws: usize,
+}
+
+/// SIMULATED. Slip in months is Normal(0, 3) for one class and
+/// Normal(`gap`, 3) for the other (null: both Normal(0, 3)). A percentile
+/// bootstrap (each class resampled independently) on the difference in
+/// median slip; reported is the share of draws whose interval excludes zero.
+pub fn slip_gap_power(
+    seed: u64,
+    sizes: &[usize],
+    draws: usize,
+    boot: usize,
+    gap: f64,
+) -> Vec<SlipGapRow> {
+    sizes
+        .iter()
+        .map(|&n| {
+            let mut rng = Rng::new(seed ^ (n as u64).wrapping_mul(0x9E37_79B9_7F4A_7C15));
+            let mut run = |shift: f64, rng: &mut Rng| {
+                let mut excl = 0usize;
+                for _ in 0..draws {
+                    let a: Vec<f64> = (0..n).map(|_| 3.0 * gauss(rng)).collect();
+                    let b: Vec<f64> = (0..n).map(|_| shift + 3.0 * gauss(rng)).collect();
+                    let mut diffs = Vec::with_capacity(boot);
+                    for _ in 0..boot {
+                        let mut ra: Vec<f64> = (0..n).map(|_| a[rng.below(n)]).collect();
+                        let mut rb: Vec<f64> = (0..n).map(|_| b[rng.below(n)]).collect();
+                        diffs.push(median(&mut rb) - median(&mut ra));
+                    }
+                    diffs.sort_by(|x, y| x.partial_cmp(y).expect("no NaN"));
+                    let lo = diffs[(0.025 * boot as f64) as usize];
+                    let hi = diffs[((0.975 * boot as f64) as usize).min(boot - 1)];
+                    if lo > 0.0 || hi < 0.0 {
+                        excl += 1;
+                    }
+                }
+                excl as f64 / draws as f64
+            };
+            let power = run(gap, &mut rng);
+            let null_exclusion = run(0.0, &mut rng);
+            SlipGapRow {
+                per_class: n,
+                power,
+                null_exclusion,
+                draws,
+            }
+        })
+        .collect()
+}
+
+#[cfg(test)]
+mod slip_gap_power_tests {
+    use super::*;
+
+    #[test]
+    fn deterministic_and_power_grows() {
+        let a = slip_gap_power(7, &[20], 20, 100, 3.0);
+        assert_eq!(a, slip_gap_power(7, &[20], 20, 100, 3.0));
+        let r = slip_gap_power(7, &[10, 80], 40, 200, 3.0);
+        assert!(r[1].power > r[0].power);
+        assert!(r[1].null_exclusion <= 0.3);
+    }
+}
+
 // ---------------------------------------------------------------- lapse misfit
 
 #[derive(Debug, Clone, PartialEq)]

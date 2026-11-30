@@ -360,3 +360,14 @@ Motivation: open question 11 asks whether sources differ in Brier skill. This se
 - Falsifier: power at 50 per source below 0.20 or at least 0.60, or null exclusion above 0.08, at seed 7.
 - Command: `cargo run --release --locked -- brier-gap-power --seed 7 --draws 200 --out results/798-brier-gap-power.json`
 - Limit: independent claims, one planted gap, outcomes drawn from the stated chance; no real source or claim is scored.
+
+## 2026-11-30T12:48:05Z slip-gap-power proposal:b4bd745f85d1a0223451db3512d9bbd66a9b38208ee285073c92094ef979ac85
+
+Motivation: open question 10 asks whether timing slip differs between capability claims and other claims. This section fixes a SIMULATED check of how many claims per class a bootstrap interval on the difference in median slip needs to exclude zero, before any real claim is split by class.
+
+- Hypothesis: with slip in months drawn Normal(0, 3) for one class and Normal(3, 3) for the other (planted median gap 3.0 months), a 95% percentile bootstrap interval (1000 resamples, each class resampled independently) on the difference in median slip excludes zero in at least 0.50 and fewer than 0.90 of 200 seeded draws at 20 claims per class, while at zero planted gap (both Normal(0, 3)) the exclusion rate at 20 per class stays at or below 0.10. Sizes 10, 20, 40 claims per class.
+- Metric: `/power_at_20_per_class`; the null rate is `/null_exclusion_at_20_per_class`.
+- Expected: power between 0.50 and 0.90; null exclusion at most 0.10.
+- Falsifier: power at 20 per class below 0.50 or at least 0.90, or null exclusion above 0.10, at seed 7.
+- Command: `cargo run --release --locked -- slip-gap-power --seed 7 --draws 200 --out results/1163-slip-gap-power.json`
+- Limit: independent normal slips, one planted gap, no censoring of overdue claims; no real claim is scored.
