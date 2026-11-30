@@ -3404,3 +3404,69 @@ mod slip_gap_rounded_tests {
         assert!(r[0].power_rounded > 0.9 && r[0].power_unrounded > 0.9);
     }
 }
+
+/// Result of `slip_cluster_null` for one class size.
+#[derive(Debug, Clone, PartialEq)]
+pub struct SlipClusterNullRow {
+    pub per_class: usize,
+    pub clustered: f64,
+    pub independent: f64,
+}
+
+/// SIMULATED. No planted gap. Clustered: each class has 4 sources, each with
+/// a Normal(0, 3) offset shared by its claims, plus Normal(0, 3) claim noise.
+/// Independent control: Normal(0, sqrt(18)) per claim (same total variance).
+/// Returns the share of draws whose independent-claim 95% percentile
+/// bootstrap interval on the difference in median slip excludes zero.
+pub fn slip_cluster_null(
+    seed: u64,
+    sizes: &[usize],
+    draws: usize,
+    boot: usize,
+) -> Vec<SlipClusterNullRow> {
+    const SOURCES: usize = 4;
+    sizes
+        .iter()
+        .map(|&n| {
+            let mut rng = Rng::new(seed ^ (n as u64).wrapping_mul(0x9E37_79B9_7F4A_7C15));
+            let (mut ec, mut ei) = (0usize, 0usize);
+            for _ in 0..draws {
+                let mut clustered_class = |rng: &mut Rng| -> Vec<f64> {
+                    let offsets: Vec<f64> = (0..SOURCES).map(|_| 3.0 * gauss(rng)).collect();
+                    (0..n)
+                        .map(|i| offsets[i * SOURCES / n] + 3.0 * gauss(rng))
+                        .collect()
+                };
+                let a = clustered_class(&mut rng);
+                let b = clustered_class(&mut rng);
+                if gap_excludes_zero(&a, &b, boot, &mut rng) {
+                    ec += 1;
+                }
+                let sd = 18.0_f64.sqrt();
+                let a: Vec<f64> = (0..n).map(|_| sd * gauss(&mut rng)).collect();
+                let b: Vec<f64> = (0..n).map(|_| sd * gauss(&mut rng)).collect();
+                if gap_excludes_zero(&a, &b, boot, &mut rng) {
+                    ei += 1;
+                }
+            }
+            SlipClusterNullRow {
+                per_class: n,
+                clustered: ec as f64 / draws as f64,
+                independent: ei as f64 / draws as f64,
+            }
+        })
+        .collect()
+}
+
+#[cfg(test)]
+mod slip_cluster_null_tests {
+    use super::*;
+
+    #[test]
+    fn deterministic_and_bounded() {
+        let a = slip_cluster_null(7, &[20], 20, 100);
+        assert_eq!(a, slip_cluster_null(7, &[20], 20, 100));
+        assert!((0.0..=1.0).contains(&a[0].clustered));
+        assert!((0.0..=1.0).contains(&a[0].independent));
+    }
+}

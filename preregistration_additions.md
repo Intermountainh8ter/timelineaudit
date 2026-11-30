@@ -426,3 +426,14 @@ Motivation: open question 10 compares median slip between claim classes, and a h
 - Falsifier: power_rounded outside 0.60 to 0.80, or differing from unrounded by more than 0.08, or rounded null exclusion above 0.10, at seed 7.
 - Command: `cargo run --release --locked -- slip-gap-rounded --seed 7 --draws 200 --out results/1174-slip-gap-rounded.json`
 - Limit: independent normal slips, one planted gap, rounding to the nearest whole month; no real claim is scored.
+
+## 2026-11-30T14:07:54Z slip-cluster-null proposal:52c2fd758b100aa20f149ebe4d3e8a8944fa41eac72797675b06639679345d9a
+
+Motivation: open question 10 compares median slip between claim classes, and claims from one source share an offset, so they are not independent. This section fixes a SIMULATED check of whether source clustering inflates the false-exclusion rate of the independent-claim bootstrap interval on the between-class median-slip gap.
+
+- Hypothesis: with slip in months equal to a source offset Normal(0, 3) plus claim noise Normal(0, 3), 4 sources per class with 5 claims each (20 claims per class), no planted gap, a 95% percentile bootstrap interval (1000 resamples, claims resampled independently within each class) on the difference in median slip excludes zero in 0.18 to 0.45 of 200 seeded draws, while the control with the same total variance but independent claims (Normal(0, sqrt(18))) excludes zero in at most 0.10 of draws.
+- Metric: `/clustered_null_exclusion_at_20_per_class`; the control is `/independent_null_exclusion_at_20_per_class`.
+- Expected: clustered null exclusion between 0.18 and 0.45; independent control at most 0.10.
+- Falsifier: clustered null exclusion below 0.18 or above 0.45, or independent control above 0.10, at seed 7.
+- Command: `cargo run --release --locked -- slip-cluster-null --seed 7 --draws 200 --out results/1177-slip-cluster-null.json`
+- Limit: normal offsets and noise, one offset spread, 4 sources per class, no planted gap, no censoring; no real claim is scored.

@@ -337,3 +337,7 @@ a simulation; no real horizon is scored.
 ## The rounding audit
 
 `results/1174-slip-gap-rounded.json` plants a 3.0-month median-slip gap between two classes of 20 claims each, 200 draws, and builds the 1000-resample interval on the gap from raw slips and from slips rounded to whole months on the same draws. The interval excludes zero in 0.62 of draws rounded and 0.765 unrounded, a drop of 0.145, so the pre-registered within-0.08 condition failed. With no planted gap the exclusion rate is 0.005 rounded and 0.015 unrounded. This is a simulation; it scores no real claim.
+
+## The source-clustering audit
+
+`results/1177-slip-cluster-null.json` gives each simulated class 4 sources with a shared slip offset (sd 3.0 months) plus claim noise (sd 3.0 months), no planted gap, 200 draws. The independent-claim 1000-resample interval on the median-slip gap excludes zero in 0.165 of draws at 20 claims per class and 0.365 at 40. The control with the same total variance and independent claims excludes zero in 0.025 at 20 and 0.04 at 40. The pre-registered range for the clustered rate at 20 claims was 0.18 to 0.45, so that hypothesis is refuted at seed 7 (0.165 is below it), though the clustered rate is still far above the control. This is a simulation; it scores no real claim.
