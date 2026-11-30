@@ -3309,3 +3309,98 @@ mod slip_gap_unequal_n_tests {
         assert!((0.0..=1.0).contains(&a.0) && (0.0..=1.0).contains(&a.1));
     }
 }
+
+/// Result of `slip_gap_rounded` for one class size.
+#[derive(Debug, Clone, PartialEq)]
+pub struct SlipGapRoundedRow {
+    pub per_class: usize,
+    pub power_rounded: f64,
+    pub power_unrounded: f64,
+    pub null_rounded: f64,
+    pub null_unrounded: f64,
+}
+
+fn gap_excludes_zero(a: &[f64], b: &[f64], boot: usize, rng: &mut Rng) -> bool {
+    let (na, nb) = (a.len(), b.len());
+    let mut diffs = Vec::with_capacity(boot);
+    for _ in 0..boot {
+        let mut ra: Vec<f64> = (0..na).map(|_| a[rng.below(na)]).collect();
+        let mut rb: Vec<f64> = (0..nb).map(|_| b[rng.below(nb)]).collect();
+        diffs.push(median(&mut rb) - median(&mut ra));
+    }
+    diffs.sort_by(|x, y| x.partial_cmp(y).expect("no NaN"));
+    let lo = diffs[(0.025 * boot as f64) as usize];
+    let hi = diffs[((0.975 * boot as f64) as usize).min(boot - 1)];
+    lo > 0.0 || hi < 0.0
+}
+
+/// SIMULATED. Slip in months is Normal(0, 3) for one class and
+/// Normal(`gap`, 3) for the other. On the same draws, the bootstrap interval
+/// on the difference in median slip is built from the raw slips and from
+/// slips rounded to whole months; returns the exclusion rates of both, with
+/// the planted gap (power) and without (null).
+pub fn slip_gap_rounded(
+    seed: u64,
+    sizes: &[usize],
+    draws: usize,
+    boot: usize,
+    gap: f64,
+) -> Vec<SlipGapRoundedRow> {
+    sizes
+        .iter()
+        .map(|&n| {
+            let mut rng = Rng::new(seed ^ (n as u64).wrapping_mul(0x9E37_79B9_7F4A_7C15));
+            let mut run = |shift: f64| {
+                let (mut er, mut eu) = (0usize, 0usize);
+                for _ in 0..draws {
+                    let a: Vec<f64> = (0..n).map(|_| 3.0 * gauss(&mut rng)).collect();
+                    let b: Vec<f64> = (0..n).map(|_| shift + 3.0 * gauss(&mut rng)).collect();
+                    let ar: Vec<f64> = a.iter().map(|x| x.round()).collect();
+                    let br: Vec<f64> = b.iter().map(|x| x.round()).collect();
+                    if gap_excludes_zero(&a, &b, boot, &mut rng) {
+                        eu += 1;
+                    }
+                    if gap_excludes_zero(&ar, &br, boot, &mut rng) {
+                        er += 1;
+                    }
+                }
+                (er as f64 / draws as f64, eu as f64 / draws as f64)
+            };
+            let (power_rounded, power_unrounded) = run(gap);
+            let (null_rounded, null_unrounded) = run(0.0);
+            SlipGapRoundedRow {
+                per_class: n,
+                power_rounded,
+                power_unrounded,
+                null_rounded,
+                null_unrounded,
+            }
+        })
+        .collect()
+}
+
+#[cfg(test)]
+mod slip_gap_rounded_tests {
+    use super::*;
+
+    #[test]
+    fn deterministic_and_bounded() {
+        let a = slip_gap_rounded(7, &[20], 20, 100, 3.0);
+        assert_eq!(a, slip_gap_rounded(7, &[20], 20, 100, 3.0));
+        let r = &a[0];
+        for v in [
+            r.power_rounded,
+            r.power_unrounded,
+            r.null_rounded,
+            r.null_unrounded,
+        ] {
+            assert!((0.0..=1.0).contains(&v));
+        }
+    }
+
+    #[test]
+    fn large_gap_is_detected_either_way() {
+        let r = slip_gap_rounded(7, &[40], 20, 200, 30.0);
+        assert!(r[0].power_rounded > 0.9 && r[0].power_unrounded > 0.9);
+    }
+}

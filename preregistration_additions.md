@@ -415,3 +415,14 @@ Motivation: open question 10 compares median slip between claim classes, and rea
 - Falsifier: power_10_vs_40 outside 0.35 to 0.75, or less than 0.10 below power_25_vs_25, or null exclusion at 10 vs 40 above 0.12, at seed 7.
 - Command: `cargo run --release --locked -- slip-gap-unequal-n --seed 7 --draws 200 --out results/1173-slip-gap-unequal-n.json`
 - Limit: independent normal slips, one planted gap, one split, no censoring; no real claim is scored.
+
+## 2026-11-30T13:54:46Z slip-gap-rounded proposal:e520a7ca0ed418b7b78d0d94395a1e331f12c6a0f59b592d67caf5ae83dfbf58
+
+Motivation: open question 10 compares median slip between claim classes, and a human grader records slips in whole months. This section fixes a SIMULATED check of whether rounding observed slips to whole months changes the power or false-exclusion rate of the bootstrap interval on the between-class median-slip gap.
+
+- Hypothesis: with slip in months drawn Normal(0, 3) for one class and Normal(3, 3) for the other, 20 claims per class, a 95% percentile bootstrap interval (1000 resamples, classes resampled independently) on the difference in median slip excludes zero in 0.60 to 0.80 of 200 seeded draws when slips are rounded to whole months, within 0.08 of the exclusion rate on the same draws unrounded, and at zero planted gap the rounded exclusion rate is at most 0.10.
+- Metric: `/power_rounded_20_per_class`; comparisons are `/power_unrounded_20_per_class` and `/null_exclusion_rounded_20_per_class`.
+- Expected: power_rounded between 0.60 and 0.80, within 0.08 of unrounded; rounded null exclusion at most 0.10.
+- Falsifier: power_rounded outside 0.60 to 0.80, or differing from unrounded by more than 0.08, or rounded null exclusion above 0.10, at seed 7.
+- Command: `cargo run --release --locked -- slip-gap-rounded --seed 7 --draws 200 --out results/1174-slip-gap-rounded.json`
+- Limit: independent normal slips, one planted gap, rounding to the nearest whole month; no real claim is scored.

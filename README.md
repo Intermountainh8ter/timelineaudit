@@ -333,3 +333,7 @@ a simulation; no real horizon is scored.
 ## The unequal-class-size audit
 
 `results/1173-slip-gap-unequal-n.json` plants a 3.0-month median-slip gap between two classes with the same spread, 200 draws. The 1000-resample interval on the gap excludes zero in 0.625 of draws with 10 claims in one class and 40 in the other, against 0.81 with 25 and 25. With no planted gap the exclusion rate is 0.045 at 10 vs 40 and 0.035 at 25 vs 25. This is a simulation; it scores no real claim.
+
+## The rounding audit
+
+`results/1174-slip-gap-rounded.json` plants a 3.0-month median-slip gap between two classes of 20 claims each, 200 draws, and builds the 1000-resample interval on the gap from raw slips and from slips rounded to whole months on the same draws. The interval excludes zero in 0.62 of draws rounded and 0.765 unrounded, a drop of 0.145, so the pre-registered within-0.08 condition failed. With no planted gap the exclusion rate is 0.005 rounded and 0.015 unrounded. This is a simulation; it scores no real claim.
