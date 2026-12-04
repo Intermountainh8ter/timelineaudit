@@ -1,0 +1,14 @@
+# id	source	class	made_on	due_on	prob	outcome	url
+aif25-swe-85	ai2027	capability	2025-04-03	2025-06-30	-	-	https://blog.aifutures.org/p/grading-ai-2027s-2025-predictions
+aif25-revenue-18b	ai2027	economy	2025-04-03	2025-12-31	-	2025-12-31	https://blog.aifutures.org/p/grading-ai-2027s-2025-predictions
+aif25-valuation-500b	ai2027	economy	2025-04-03	2025-06-30	-	-	https://blog.aifutures.org/p/grading-ai-2027s-2025-predictions
+aif25-uplift	ai2027	capability	2025-04-03	2025-12-31	-	-	https://blog.aifutures.org/p/grading-ai-2027s-2025-predictions
+aif25-compute	ai2027	capability	2025-04-03	2025-12-31	-	unclear	https://blog.aifutures.org/p/grading-ai-2027s-2025-predictions
+aif25-horizon	ai2027	capability	2025-04-03	2025-12-31	-	unclear	https://blog.aifutures.org/p/grading-ai-2027s-2025-predictions
+aif25-usage	ai2027	deployment	2025-04-03	2025-06-30	-	2025-06-30	https://blog.aifutures.org/p/grading-ai-2027s-2025-predictions
+aif25-agents	ai2027	deployment	2025-04-03	2025-06-30	-	2025-06-30	https://blog.aifutures.org/p/grading-ai-2027s-2025-predictions
+aif25-lead-3-9mo	ai2027	economy	2025-04-03	2025-12-31	-	-	https://blog.aifutures.org/p/grading-ai-2027s-2025-predictions
+aif25-ai-research	ai2027	capability	2025-04-03	2025-12-31	-	-	https://blog.aifutures.org/p/grading-ai-2027s-2025-predictions
+aif25-bioweapon	ai2027	capability	2025-04-03	2025-12-31	-	2025-12-31	https://blog.aifutures.org/p/grading-ai-2027s-2025-predictions
+aif25-updates	ai2027	deployment	2025-04-03	2025-12-31	-	2025-12-31	https://blog.aifutures.org/p/grading-ai-2027s-2025-predictions
+aif25-incidents	ai2027	safety	2025-04-03	2025-12-31	-	unclear	https://blog.aifutures.org/p/grading-ai-2027s-2025-predictions

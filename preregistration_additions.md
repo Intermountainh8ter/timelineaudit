@@ -461,3 +461,16 @@ Motivation: open question 10 needs every dated, checkable claim extracted by rul
 - Falsifier: any claim resolved, fewer than 3 claims extractable, or no claim uncheckable.
 - Command: `cargo run --release --locked -- claim-status --claims claims/aif-2026-pending.tsv --as-of 2026-11-30 --seed 7 --out results/1193-claim-status.json`
 - Limit: one post, status judged by the rule above from two public pages; no claim is graded hit or miss and no timing or Brier score is computed.
+
+## 2026-12-04T07:41:19Z aif-2025-by-class proposal:30a747af767559619e48b6aac09d7c2f774a6105bc75cb6c89659a6c9ff89fd0
+
+Motivation: open question 10 asks whether capability claims fare differently from deployment and economy claims. This section fixes the extraction and reading rules for the 2025-graded predictions in https://blog.aifutures.org/p/grading-ai-2027s-2025-predictions (published 2026-02-12), read on the as-of date 2026-12-04.
+
+- Extraction rule: every AI 2027 prediction the post quotes in its quantitative and qualitative 2025 lists is one claim (13 rows; the overall "65% of the pace" figure is an aggregate and is not a claim). Fragments are stored verbatim in `claims/aif-2025-graded.tsv`; made_on is 2025-04-03 and "mid-2025" is due 2025-06-30, "late 2025" and bare 2025 are due 2025-12-31.
+- Reading rule, fixed before the table is scored: the verdict is the post's own wording as relayed by a fetch tool, not a lookup of my own. Ahead, on track or "seems correct/accurate" is a hit, with the outcome date set to the due date because the post grades the period, not a day. Behind is a miss (outcome `-`, due date passed). "Mostly on track", "on track vs model, behind vs graph" and "contested" are `unclear` and are not scored. Class labels are my reading of the claim and are fixed here. The verdicts were known when this section was written, so the labels are not blind to the outcome; the check is that the rule is applied as written.
+- Hypothesis: at least 8 claims are extracted and at least 3 are resolved; the capability class hit rate is at most 0.5 and below the pooled economy and deployment hit rate.
+- Metric: `/groups/class:capability/hit_rate`; comparisons `/groups/class:economy/hit_rate` and `/groups/class:deployment/hit_rate`.
+- Expected: capability hit rate in [0.0, 0.5], below the pooled economy and deployment hit rate.
+- Falsifier: capability hit rate above 0.5, or at or above the pooled economy and deployment rate, or fewer than 8 claims extracted, or fewer than 3 resolved.
+- Command: `cargo run --release --locked -- score --claims claims/aif-2025-graded.tsv --as-of 2026-12-04 --seed 7 --resamples 2000 --out results/1628-aif-2025-by-class.json`
+- Limit: one post, one source, verdicts taken from the authors' own grading, small n (the Brier measure needs 20 probabilistic claims and has none here); no timing result is read as skill.

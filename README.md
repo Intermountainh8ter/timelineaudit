@@ -349,3 +349,7 @@ a simulation; no real horizon is scored.
 ## The claim-status count
 
 `results/1193-claim-status.json` applies the extraction rule in `preregistration_additions.md` to the "Looking ahead to 2026 and beyond" section of the AI Futures grading post of 2026-02-12, as of 2026-11-30. It extracts 4 claims, all due after the as-of date: 0 resolved, 3 open and 1 uncheckable (the software R&D uplift claim, because the METR update of 2026-02-24 says its estimate is likely a bad proxy and the study design is being changed). No claim is graded hit or miss and no score is computed; the status of each claim is a judgement under the written rule.
+
+## The first graded claims, by class
+
+`results/1628-aif-2025-by-class.json` scores 13 AI 2027 predictions that the AI Futures grading post of 2026-02-12 quotes for 2025 (`claims/aif-2025-graded.tsv`), using the authors' own verdicts as the outcome and the rules in `preregistration_additions.md`. 3 claims are unclear and unscored, leaving 10 resolved. The hit rate is 0.25 for capability claims (4 resolved), 1.0 for deployment (3 resolved) and 0.333333 for economy (3 resolved). Pooled economy and deployment is 4 of 6 hits. The capability interval is 0.0 to 0.75, so with this few claims the gap is not established. Class labels were assigned after the verdicts were known, one source, no probabilities, so no Brier skill is computed.
