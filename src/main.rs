@@ -9,12 +9,16 @@ use timelineaudit::{
     slack_sensitivity, slip_cluster_boot, slip_cluster_null, slip_gap_censored_power,
     slip_gap_power, slip_gap_rounded, slip_gap_unequal_n, slip_outlier_null, slip_spread_null,
     slope_misfit_coverage, snapshot_count, suite_refresh, synth_claims, synth_claims_made_on,
-    task_influence, tasks_per_model, window_spread, Forecaster, Pick, Status,
+    task_influence, tasks_per_model, unclear_bounds, window_spread, Forecaster, Pick, Status,
 };
 
 const USAGE: &str = "timelineaudit: score dated claims from AGI-timeline scenarios against what happened
 
 USAGE:
+  timelineaudit unclear-bounds --claims <claims.tsv> --as-of <date> --out <results.json> [--seed 7]
+      Per class, and economy plus deployment pooled, the hit rate with every
+      unclear verdict counted as a hit and as a miss.
+
   timelineaudit baselines --out <results.json> [--as-of 2026-01-01] [--seed 7] [--n 400] [--resamples 2000]
       Score five simulated forecasters on one simulated world: one that knows
       each event's true chance, three that know nothing (always_yes,
@@ -1526,6 +1530,59 @@ fn run() -> Result<(), String> {
                 format_date(as_of),
                 claims.len(),
                 resamples,
+                blocks.join(",\n"),
+                provenance(
+                    started,
+                    seed,
+                    clock.elapsed().as_secs_f64(),
+                    &format!("[{}]", sources.join(", "))
+                )
+            )
+        }
+        "unclear-bounds" => {
+            let (claims, as_of, path) = read_claims(&args)?;
+            if claims.is_empty() {
+                return Err(format!("{path}: no claims to score"));
+            }
+            let num = |v: f64| {
+                if v.is_finite() {
+                    format!("{v:.6}")
+                } else {
+                    "null".to_string()
+                }
+            };
+            let blocks: Vec<String> = unclear_bounds(&claims, as_of)
+                .iter()
+                .map(|r| {
+                    format!(
+                        "    \"{}\": {{\"n_claims\": {}, \"n_unclear\": {}, \"n_resolved\": {}, \"hit_rate\": {}, \"hit_rate_unclear_as_hit\": {}, \"hit_rate_unclear_as_miss\": {}}}",
+                        json_escape(&r.name),
+                        r.n_claims,
+                        r.n_unclear,
+                        r.n_resolved,
+                        num(r.hit_rate),
+                        num(r.hit_rate_unclear_as_hit),
+                        num(r.hit_rate_unclear_as_miss)
+                    )
+                })
+                .collect();
+            let mut urls: Vec<&str> = claims.iter().map(|c| c.url.as_str()).collect();
+            urls.sort_unstable();
+            urls.dedup();
+            let sources: Vec<String> = urls
+                .iter()
+                .map(|u| {
+                    format!(
+                        "{{\"url\": \"{}\", \"license\": \"public blog post, quoted fragments only\"}}",
+                        json_escape(u)
+                    )
+                })
+                .collect();
+            format!(
+                "  \"kind\": \"unclear-bounds\",\n  \"simulated\": false,\n  \"claims_file\": \"{}\",\n  \"as_of\": \"{}\",\n  \"n_claims\": {},\n  \"unclear_bounds\": {{\n{}\n  }},\n{}",
+                json_escape(&path),
+                format_date(as_of),
+                claims.len(),
                 blocks.join(",\n"),
                 provenance(
                     started,

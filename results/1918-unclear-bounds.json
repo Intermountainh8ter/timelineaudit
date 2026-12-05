@@ -1,0 +1,15 @@
+{
+  "kind": "unclear-bounds",
+  "simulated": false,
+  "claims_file": "claims/aif-2025-graded.tsv",
+  "as_of": "2026-12-04",
+  "n_claims": 13,
+  "unclear_bounds": {
+    "class:capability": {"n_claims": 6, "n_unclear": 2, "n_resolved": 4, "hit_rate": 0.250000, "hit_rate_unclear_as_hit": 0.500000, "hit_rate_unclear_as_miss": 0.166667},
+    "class:deployment": {"n_claims": 3, "n_unclear": 0, "n_resolved": 3, "hit_rate": 1.000000, "hit_rate_unclear_as_hit": 1.000000, "hit_rate_unclear_as_miss": 1.000000},
+    "class:economy": {"n_claims": 3, "n_unclear": 0, "n_resolved": 3, "hit_rate": 0.333333, "hit_rate_unclear_as_hit": 0.333333, "hit_rate_unclear_as_miss": 0.333333},
+    "class:safety": {"n_claims": 1, "n_unclear": 1, "n_resolved": 0, "hit_rate": null, "hit_rate_unclear_as_hit": 1.000000, "hit_rate_unclear_as_miss": 0.000000},
+    "pooled:economy+deployment": {"n_claims": 6, "n_unclear": 0, "n_resolved": 6, "hit_rate": 0.666667, "hit_rate_unclear_as_hit": 0.666667, "hit_rate_unclear_as_miss": 0.666667}
+  },
+  "provenance": {"started_at": "2026-12-05T19:23:00Z", "seeds": [7], "command": "target/release/timelineaudit unclear-bounds --claims claims/aif-2025-graded.tsv --as-of 2026-12-04 --seed 7 --out results/1918-unclear-bounds.json", "hardware": "linux x86_64", "wall_s": 0.000, "data_sources": [{"url": "https://blog.aifutures.org/p/grading-ai-2027s-2025-predictions", "license": "public blog post, quoted fragments only"}]}
+}

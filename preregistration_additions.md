@@ -474,3 +474,14 @@ Motivation: open question 10 asks whether capability claims fare differently fro
 - Falsifier: capability hit rate above 0.5, or at or above the pooled economy and deployment rate, or fewer than 8 claims extracted, or fewer than 3 resolved.
 - Command: `cargo run --release --locked -- score --claims claims/aif-2025-graded.tsv --as-of 2026-12-04 --seed 7 --resamples 2000 --out results/1628-aif-2025-by-class.json`
 - Limit: one post, one source, verdicts taken from the authors' own grading, small n (the Brier measure needs 20 probabilistic claims and has none here); no timing result is read as skill.
+
+## 2026-12-05T19:22:47Z unclear-bounds proposal:c23b6a7481b6822396d985447f3a6bb50ed073409e1ba2698acd29bd905fd8bd
+
+Motivation: the 2025-graded table (section aif-2025-by-class) leaves three verdicts `unclear`, and those are not scored. This section checks whether the capability-below-deployment-and-economy ordering depends on how they are read. No claim, label or verdict is changed; the same file is read.
+
+- Hypothesis: on `claims/aif-2025-graded.tsv` as of 2026-12-04, with the 3 unclear verdicts all counted as hits (best case for capability), the capability class hit rate is at most 0.5 and still below the pooled economy and deployment hit rate; with them all counted as misses the capability hit rate is at most 0.2.
+- Metric: `/unclear_bounds/class:capability/hit_rate_unclear_as_hit`; comparisons `/unclear_bounds/pooled:economy+deployment/hit_rate_unclear_as_hit` and `/unclear_bounds/class:capability/hit_rate_unclear_as_miss`.
+- Expected: capability hit rate with unclear as hit equals 0.5 (range 0.45 to 0.55), below the pooled rate.
+- Falsifier: capability hit rate with unclear as hit above 0.55, or at or above the pooled economy and deployment hit rate under that reading, or capability hit rate with unclear as miss above 0.2.
+- Command: `cargo run --release --locked -- unclear-bounds --claims claims/aif-2025-graded.tsv --as-of 2026-12-04 --seed 7 --out results/1918-unclear-bounds.json`
+- Limit: one post, one source, 13 claims, authors' own grading; reading all unclear verdicts one way is an extreme bound, not an estimate; no timing or Brier result.

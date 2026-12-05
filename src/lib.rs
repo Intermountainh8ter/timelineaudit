@@ -3655,3 +3655,66 @@ pub fn pending_counts(claims: &[PendingClaim]) -> Vec<(String, [usize; 3])> {
         })
         .collect()
 }
+
+/// Hit rates of one group of claims with every `unclear` verdict read first
+/// as a hit and then as a miss.
+#[derive(Debug, Clone, PartialEq)]
+pub struct UnclearBounds {
+    pub name: String,
+    pub n_claims: usize,
+    pub n_unclear: usize,
+    pub n_resolved: usize,
+    pub hit_rate: f64,
+    pub hit_rate_unclear_as_hit: f64,
+    pub hit_rate_unclear_as_miss: f64,
+}
+
+fn unclear_bounds_row(name: &str, claims: &[&Claim], as_of: i64) -> UnclearBounds {
+    let (mut hits, mut misses, mut unclear) = (0usize, 0usize, 0usize);
+    for c in claims {
+        match c.status(as_of) {
+            Status::Hit => hits += 1,
+            Status::Miss => misses += 1,
+            Status::Unclear => unclear += 1,
+            Status::Open => {}
+        }
+    }
+    let rate = |h: usize, n: usize| {
+        if n == 0 {
+            f64::NAN
+        } else {
+            h as f64 / n as f64
+        }
+    };
+    UnclearBounds {
+        name: name.to_string(),
+        n_claims: claims.len(),
+        n_unclear: unclear,
+        n_resolved: hits + misses,
+        hit_rate: rate(hits, hits + misses),
+        hit_rate_unclear_as_hit: rate(hits + unclear, hits + misses + unclear),
+        hit_rate_unclear_as_miss: rate(hits, hits + misses + unclear),
+    }
+}
+
+/// Per class, and for economy plus deployment pooled, the hit rate with
+/// unclear verdicts counted as hits and as misses.
+pub fn unclear_bounds(claims: &[Claim], as_of: i64) -> Vec<UnclearBounds> {
+    let mut out = Vec::new();
+    for class in CLASSES {
+        let part: Vec<&Claim> = claims.iter().filter(|c| c.class == *class).collect();
+        if !part.is_empty() {
+            out.push(unclear_bounds_row(&format!("class:{class}"), &part, as_of));
+        }
+    }
+    let pooled: Vec<&Claim> = claims
+        .iter()
+        .filter(|c| c.class == "economy" || c.class == "deployment")
+        .collect();
+    out.push(unclear_bounds_row(
+        "pooled:economy+deployment",
+        &pooled,
+        as_of,
+    ));
+    out
+}

@@ -353,3 +353,7 @@ a simulation; no real horizon is scored.
 ## The first graded claims, by class
 
 `results/1628-aif-2025-by-class.json` scores 13 AI 2027 predictions that the AI Futures grading post of 2026-02-12 quotes for 2025 (`claims/aif-2025-graded.tsv`), using the authors' own verdicts as the outcome and the rules in `preregistration_additions.md`. 3 claims are unclear and unscored, leaving 10 resolved. The hit rate is 0.25 for capability claims (4 resolved), 1.0 for deployment (3 resolved) and 0.333333 for economy (3 resolved). Pooled economy and deployment is 4 of 6 hits. The capability interval is 0.0 to 0.75, so with this few claims the gap is not established. Class labels were assigned after the verdicts were known, one source, no probabilities, so no Brier skill is computed.
+
+## The unclear-verdict bounds
+
+`results/1918-unclear-bounds.json` rereads the 13 claims in `claims/aif-2025-graded.tsv` with every `unclear` verdict counted first as a hit and then as a miss. The capability hit rate is 0.25 as scored, 0.5 with unclear counted as hits and 0.166667 with unclear counted as misses. The pooled economy and deployment hit rate is 0.666667 under every reading, since none of those six claims is unclear. The ordering of capability below the pooled rate therefore does not depend on how the two unclear capability verdicts are read. This is one post, 13 claims, graded by its authors.
