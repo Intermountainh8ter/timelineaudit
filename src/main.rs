@@ -4,17 +4,22 @@ use timelineaudit::{
     aggregation_audit, baseline_censoring, brier_gap_power, ceiling_doubling, class_gap_power,
     class_mix, cluster_coverage, convention_audit, difficulty_spread, fit_points, flagged_runs,
     format_date, group_gap, group_json, iso_utc, json_escape, km_slip, label_noise, lapse_misfit,
-    lead_audit_censored, pace_ratio_conventions, pace_snapshot, parse_claims, parse_date,
-    power_brier, randomise_probs, resolver_error, revision_audit, score, selection_audit,
-    slack_sensitivity, slip_cluster_boot, slip_cluster_null, slip_gap_censored_power,
-    slip_gap_power, slip_gap_rounded, slip_gap_unequal_n, slip_outlier_null, slip_spread_null,
-    slope_misfit_coverage, snapshot_count, suite_refresh, synth_claims, synth_claims_made_on,
-    task_influence, tasks_per_model, unclear_bounds, window_spread, Forecaster, Pick, Status,
+    lead_audit_censored, leave_one_out, pace_ratio_conventions, pace_snapshot, parse_claims,
+    parse_date, power_brier, randomise_probs, resolver_error, revision_audit, score,
+    selection_audit, slack_sensitivity, slip_cluster_boot, slip_cluster_null,
+    slip_gap_censored_power, slip_gap_power, slip_gap_rounded, slip_gap_unequal_n,
+    slip_outlier_null, slip_spread_null, slope_misfit_coverage, snapshot_count, suite_refresh,
+    synth_claims, synth_claims_made_on, task_influence, tasks_per_model, unclear_bounds,
+    window_spread, Forecaster, Pick, Status,
 };
 
 const USAGE: &str = "timelineaudit: score dated claims from AGI-timeline scenarios against what happened
 
 USAGE:
+  timelineaudit leave-one-out --claims <claims.tsv> --as-of <date> --out <results.json> [--seed 7]
+      Drop each claim in turn and report the capability hit rate, the pooled
+      economy and deployment hit rate and the gap between them.
+
   timelineaudit unclear-bounds --claims <claims.tsv> --as-of <date> --out <results.json> [--seed 7]
       Per class, and economy plus deployment pooled, the hit rate with every
       unclear verdict counted as a hit and as a miss.
@@ -1583,6 +1588,67 @@ fn run() -> Result<(), String> {
                 json_escape(&path),
                 format_date(as_of),
                 claims.len(),
+                blocks.join(",\n"),
+                provenance(
+                    started,
+                    seed,
+                    clock.elapsed().as_secs_f64(),
+                    &format!("[{}]", sources.join(", "))
+                )
+            )
+        }
+        "leave-one-out" => {
+            let (claims, as_of, path) = read_claims(&args)?;
+            if claims.is_empty() {
+                return Err(format!("{path}: no claims to score"));
+            }
+            let num = |v: f64| {
+                if v.is_finite() {
+                    format!("{v:.6}")
+                } else {
+                    "null".to_string()
+                }
+            };
+            let rows = leave_one_out(&claims, as_of);
+            let blocks: Vec<String> = rows
+                .iter()
+                .map(|r| {
+                    format!(
+                        "      \"{}\": {{\"capability_hit_rate\": {}, \"pooled_hit_rate\": {}, \"gap\": {}}}",
+                        json_escape(&r.dropped),
+                        num(r.capability_hit_rate),
+                        num(r.pooled_hit_rate),
+                        num(r.gap_pooled_minus_capability)
+                    )
+                })
+                .collect();
+            let gaps: Vec<f64> = rows
+                .iter()
+                .map(|r| r.gap_pooled_minus_capability)
+                .filter(|g| g.is_finite())
+                .collect();
+            let min_gap = gaps.iter().copied().fold(f64::INFINITY, f64::min);
+            let below = gaps.iter().filter(|g| **g > 0.0).count();
+            let mut urls: Vec<&str> = claims.iter().map(|c| c.url.as_str()).collect();
+            urls.sort_unstable();
+            urls.dedup();
+            let sources: Vec<String> = urls
+                .iter()
+                .map(|u| {
+                    format!(
+                        "{{\"url\": \"{}\", \"license\": \"public blog post, quoted fragments only\"}}",
+                        json_escape(u)
+                    )
+                })
+                .collect();
+            format!(
+                "  \"kind\": \"leave-one-out\",\n  \"simulated\": false,\n  \"claims_file\": \"{}\",\n  \"as_of\": \"{}\",\n  \"n_claims\": {},\n  \"leave_one_out\": {{\n    \"n_drops\": {},\n    \"n_drops_capability_below_pooled\": {},\n    \"min_gap_pooled_minus_capability\": {},\n    \"drops\": {{\n{}\n    }}\n  }},\n{}",
+                json_escape(&path),
+                format_date(as_of),
+                claims.len(),
+                rows.len(),
+                below,
+                num(min_gap),
                 blocks.join(",\n"),
                 provenance(
                     started,

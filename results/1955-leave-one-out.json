@@ -1,0 +1,28 @@
+{
+  "kind": "leave-one-out",
+  "simulated": false,
+  "claims_file": "claims/aif-2025-graded.tsv",
+  "as_of": "2026-12-04",
+  "n_claims": 13,
+  "leave_one_out": {
+    "n_drops": 13,
+    "n_drops_capability_below_pooled": 13,
+    "min_gap_pooled_minus_capability": 0.333333,
+    "drops": {
+      "aif25-swe-85": {"capability_hit_rate": 0.333333, "pooled_hit_rate": 0.666667, "gap": 0.333333},
+      "aif25-revenue-18b": {"capability_hit_rate": 0.250000, "pooled_hit_rate": 0.600000, "gap": 0.350000},
+      "aif25-valuation-500b": {"capability_hit_rate": 0.250000, "pooled_hit_rate": 0.800000, "gap": 0.550000},
+      "aif25-uplift": {"capability_hit_rate": 0.333333, "pooled_hit_rate": 0.666667, "gap": 0.333333},
+      "aif25-compute": {"capability_hit_rate": 0.250000, "pooled_hit_rate": 0.666667, "gap": 0.416667},
+      "aif25-horizon": {"capability_hit_rate": 0.250000, "pooled_hit_rate": 0.666667, "gap": 0.416667},
+      "aif25-usage": {"capability_hit_rate": 0.250000, "pooled_hit_rate": 0.600000, "gap": 0.350000},
+      "aif25-agents": {"capability_hit_rate": 0.250000, "pooled_hit_rate": 0.600000, "gap": 0.350000},
+      "aif25-lead-3-9mo": {"capability_hit_rate": 0.250000, "pooled_hit_rate": 0.800000, "gap": 0.550000},
+      "aif25-ai-research": {"capability_hit_rate": 0.333333, "pooled_hit_rate": 0.666667, "gap": 0.333333},
+      "aif25-bioweapon": {"capability_hit_rate": 0.000000, "pooled_hit_rate": 0.666667, "gap": 0.666667},
+      "aif25-updates": {"capability_hit_rate": 0.250000, "pooled_hit_rate": 0.600000, "gap": 0.350000},
+      "aif25-incidents": {"capability_hit_rate": 0.250000, "pooled_hit_rate": 0.666667, "gap": 0.416667}
+    }
+  },
+  "provenance": {"started_at": "2026-12-05T23:50:00Z", "seeds": [7], "command": "target/release/timelineaudit leave-one-out --claims claims/aif-2025-graded.tsv --as-of 2026-12-04 --seed 7 --out results/1955-leave-one-out.json", "hardware": "linux x86_64", "wall_s": 0.000, "data_sources": [{"url": "https://blog.aifutures.org/p/grading-ai-2027s-2025-predictions", "license": "public blog post, quoted fragments only"}]}
+}

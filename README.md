@@ -357,3 +357,7 @@ a simulation; no real horizon is scored.
 ## The unclear-verdict bounds
 
 `results/1918-unclear-bounds.json` rereads the 13 claims in `claims/aif-2025-graded.tsv` with every `unclear` verdict counted first as a hit and then as a miss. The capability hit rate is 0.25 as scored, 0.5 with unclear counted as hits and 0.166667 with unclear counted as misses. The pooled economy and deployment hit rate is 0.666667 under every reading, since none of those six claims is unclear. The ordering of capability below the pooled rate therefore does not depend on how the two unclear capability verdicts are read. This is one post, 13 claims, graded by its authors.
+
+## The leave-one-claim-out check
+
+`results/1955-leave-one-out.json` drops each of the 13 claims in `claims/aif-2025-graded.tsv` in turn and recomputes the capability hit rate and the pooled economy and deployment hit rate. The capability rate is below the pooled rate in 13 of 13 drops, and the smallest gap is 0.333333. One source, authors' own grading; two claims dropped together are not checked.

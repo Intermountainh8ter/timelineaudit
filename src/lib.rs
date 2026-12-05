@@ -3718,3 +3718,63 @@ pub fn unclear_bounds(claims: &[Claim], as_of: i64) -> Vec<UnclearBounds> {
     ));
     out
 }
+
+/// Capability hit rate and pooled economy plus deployment hit rate with one
+/// claim removed.
+#[derive(Debug, Clone, PartialEq)]
+pub struct LeaveOneOut {
+    pub dropped: String,
+    pub capability_hit_rate: f64,
+    pub pooled_hit_rate: f64,
+    pub gap_pooled_minus_capability: f64,
+}
+
+/// Drop each claim in turn and recompute the capability hit rate and the
+/// pooled economy and deployment hit rate over the resolved claims left.
+pub fn leave_one_out(claims: &[Claim], as_of: i64) -> Vec<LeaveOneOut> {
+    let rate = |part: &[&Claim]| {
+        let (mut h, mut n) = (0usize, 0usize);
+        for c in part {
+            match c.status(as_of) {
+                Status::Hit => {
+                    h += 1;
+                    n += 1;
+                }
+                Status::Miss => n += 1,
+                _ => {}
+            }
+        }
+        if n == 0 {
+            f64::NAN
+        } else {
+            h as f64 / n as f64
+        }
+    };
+    (0..claims.len())
+        .map(|i| {
+            let rest: Vec<&Claim> = claims
+                .iter()
+                .enumerate()
+                .filter(|(j, _)| *j != i)
+                .map(|(_, c)| c)
+                .collect();
+            let cap: Vec<&Claim> = rest
+                .iter()
+                .copied()
+                .filter(|c| c.class == "capability")
+                .collect();
+            let pooled: Vec<&Claim> = rest
+                .iter()
+                .copied()
+                .filter(|c| c.class == "economy" || c.class == "deployment")
+                .collect();
+            let (c, p) = (rate(&cap), rate(&pooled));
+            LeaveOneOut {
+                dropped: claims[i].id.clone(),
+                capability_hit_rate: c,
+                pooled_hit_rate: p,
+                gap_pooled_minus_capability: p - c,
+            }
+        })
+        .collect()
+}

@@ -496,3 +496,14 @@ Motivation: open question 10. This section re-applies the status rule of section
 - Falsifier: uncheckable_total other than 3, or any claim resolved, or the METR page no longer carries the reliability statement on the as-of date.
 - Command: `cargo run --release --locked -- claim-status --claims claims/aif-2026-pending-1926.tsv --as-of 2026-12-05 --seed 7 --out results/1926-horizon-uncheckable.json`
 - Limit: status is my judgement by the rule from one page statement; the status is set when the file is written, so the run counts the labels and does not test them; no claim is graded hit or miss.
+
+## 2026-12-05T23:49:44Z leave-one-out proposal:348faa5313c5eb7790e5986b9d1819b47e0803fc470fa69ee4ef79c1adbf92c5
+
+Motivation: open question 10. Section aif-2025-by-class found the capability hit rate below the pooled economy and deployment hit rate on 13 claims; with so few claims one claim could carry that ordering. This section drops each claim in turn and recomputes both rates (hits over hits plus misses; unclear and open verdicts are not scored, as before). No claim, label or verdict is changed; the same file is read.
+
+- Hypothesis: on `claims/aif-2025-graded.tsv` as of 2026-12-04, dropping any single one of the 13 claims leaves the capability hit rate below the pooled economy and deployment hit rate, and the smallest gap between them over the 13 drops is 0.333333 (range 0.30 to 0.40).
+- Metric: `/leave_one_out/min_gap_pooled_minus_capability`; companion `/leave_one_out/n_drops_capability_below_pooled`.
+- Expected: smallest pooled-minus-capability hit-rate gap over the 13 single-claim drops equals 0.333333, above zero in every drop.
+- Falsifier: any single-claim drop in which the capability hit rate is at or above the pooled economy and deployment hit rate, or a smallest gap outside 0.30 to 0.40.
+- Command: `cargo run --release --locked -- leave-one-out --claims claims/aif-2025-graded.tsv --as-of 2026-12-04 --seed 7 --out results/1955-leave-one-out.json`
+- Limit: one post, one source, 13 claims, authors' own grading; a single-drop check does not cover two claims removed together; no timing or Brier result.
