@@ -1,0 +1,5 @@
+# id	class	due_on	status	evidence_date	evidence_url	quote
+aif-uplift-1.9x	capability	2026-12-31	uncheckable	2026-02-24	https://metr.org/blog/2026-02-24-uplift-update/	In AI 2027, we depicted an AI software R&D uplift of 1.9x being reached by the end of 2026.
+aif-revenue-55b	economy	2026-12-31	open	-	-	In AI 2027, we depicted the leading company reaching $55B in annualized revenue and a valuation of $2.5T by 2026
+aif-horizon-3wk	capability	2026-12-31	uncheckable	2026-12-05	https://metr.org/time-horizons/	A central AI-2027-speed trajectory from the AI 2027 timelines model predicts ~3 work week 80% coding time horizons
+aif-horizon-1yr	capability	2026-12-31	uncheckable	2026-12-05	https://metr.org/time-horizons/	In this model, a handcrafted AI-2027-speed trajectory achieves time horizons of about a year by the end of 2026.

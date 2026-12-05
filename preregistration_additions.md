@@ -485,3 +485,14 @@ Motivation: the 2025-graded table (section aif-2025-by-class) leaves three verdi
 - Falsifier: capability hit rate with unclear as hit above 0.55, or at or above the pooled economy and deployment hit rate under that reading, or capability hit rate with unclear as miss above 0.2.
 - Command: `cargo run --release --locked -- unclear-bounds --claims claims/aif-2025-graded.tsv --as-of 2026-12-04 --seed 7 --out results/1918-unclear-bounds.json`
 - Limit: one post, one source, 13 claims, authors' own grading; reading all unclear verdicts one way is an extreme bound, not an estimate; no timing or Brier result.
+
+## 2026-12-05T20:45:37Z horizon-uncheckable proposal:4bd90f02f85189c3cae006728884e6d0206422f2a1ce66bf71920f7da2ecf000
+
+Motivation: open question 10. This section re-applies the status rule of section claim-status (2026-11-30) to the four pending end-2026 claims of https://blog.aifutures.org/p/grading-ai-2027s-2025-predictions, as of 2026-12-05. The rule is unchanged: resolved = a public source dated on or before the as-of date reports the measured end-of-2026 value; uncheckable = such a source says the measuring instrument is unreliable; open = neither. New input: the METR time-horizons page (https://metr.org/time-horizons/), read on the as-of date, which states that measurements above its upper reliability limit are unreliable; the two time-horizon claims describe values above that limit, so their instrument is judged unreliable by the rule. Claims are in `claims/aif-2026-pending-1926.tsv`; the file differs from the 2026-11-30 one only in the status of the two time-horizon rows.
+
+- Hypothesis: with the rule unchanged, the two time-horizon claims are uncheckable, the uplift claim stays uncheckable, the revenue claim stays open, and none is resolved.
+- Metric: `/claims/count_by_status_and_type/uncheckable_total`; comparisons `resolved_total` and `open_total` at the same path.
+- Expected: uncheckable_total equals 3, resolved_total equals 0, open_total equals 1.
+- Falsifier: uncheckable_total other than 3, or any claim resolved, or the METR page no longer carries the reliability statement on the as-of date.
+- Command: `cargo run --release --locked -- claim-status --claims claims/aif-2026-pending-1926.tsv --as-of 2026-12-05 --seed 7 --out results/1926-horizon-uncheckable.json`
+- Limit: status is my judgement by the rule from one page statement; the status is set when the file is written, so the run counts the labels and does not test them; no claim is graded hit or miss.

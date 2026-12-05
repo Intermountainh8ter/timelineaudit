@@ -1,0 +1,22 @@
+{
+  "kind": "claim-status",
+  "simulated": false,
+  "as_of": "2026-12-05",
+  "claims": {
+    "n_claims": 4,
+    "ids": ["aif-uplift-1.9x", "aif-revenue-55b", "aif-horizon-3wk", "aif-horizon-1yr"],
+    "all_due_after_as_of": true,
+    "uncheckable_ids": ["aif-uplift-1.9x", "aif-horizon-3wk", "aif-horizon-1yr"],
+    "count_by_status_and_type": {
+      "resolved_total": 0,
+      "open_total": 1,
+      "uncheckable_total": 3,
+      "not_resolved_total": 4,
+      "by_class": {
+      "capability": {"resolved": 0, "open": 0, "uncheckable": 3},
+      "economy": {"resolved": 0, "open": 1, "uncheckable": 0}
+      }
+    }
+  },
+  "provenance": {"started_at": "2026-12-05T20:45:37Z", "seeds": [7], "command": "target/release/timelineaudit claim-status --claims claims/aif-2026-pending-1926.tsv --as-of 2026-12-05 --seed 7 --out results/1926-horizon-uncheckable.json", "hardware": "linux x86_64", "wall_s": 0.000, "data_sources": [{"url": "https://blog.aifutures.org/p/grading-ai-2027s-2025-predictions", "license": "public blog post, quoted sentences only"}, {"url": "https://metr.org/blog/2026-02-24-uplift-update/", "license": "public blog post, quoted sentences only"}]}
+}
