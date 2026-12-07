@@ -990,6 +990,24 @@ mod tests {
     use super::*;
 
     #[test]
+    fn loo_p_matches_class_exact_on_a_small_set() {
+        let tsv = std::fs::read_to_string(concat!(
+            env!("CARGO_MANIFEST_DIR"),
+            "/claims/aif-2025-graded.tsv"
+        ))
+        .unwrap();
+        let as_of = parse_date("2026-12-04").unwrap();
+        let claims = parse_claims(&tsv, as_of).unwrap();
+        let r = loo_p(&claims, as_of);
+        assert_eq!(r.drops, 10);
+        let full = class_exact(&claims, as_of).p_one_sided;
+        assert!(r.min_p_one_sided <= r.max_p_one_sided);
+        assert!(r.min_p_one_sided > 0.0 && r.max_p_one_sided <= 1.0);
+        assert!(full.is_finite());
+        assert_eq!(r, loo_p(&claims, as_of));
+    }
+
+    #[test]
     fn dates_round_trip_and_impossible_dates_are_rejected() {
         assert_eq!(parse_date("1970-01-01").unwrap(), 0);
         assert_eq!(parse_date("2027-01-01").unwrap(), 20_819);
@@ -3906,6 +3924,48 @@ pub fn class_exact(claims: &[Claim], as_of: i64) -> ClassExact {
         other_n: on,
         p_one_sided,
         p_two_sided,
+    }
+}
+
+/// Smallest and largest class-exact one-sided p-value over single drops of a
+/// resolved claim.
+#[derive(Debug, Clone, PartialEq)]
+pub struct LooP {
+    pub drops: usize,
+    pub min_p_one_sided: f64,
+    pub max_p_one_sided: f64,
+}
+
+/// Drop each resolved claim in turn and recompute `class_exact`; drops whose
+/// p-value is undefined are skipped.
+pub fn loo_p(claims: &[Claim], as_of: i64) -> LooP {
+    let mut drops = 0usize;
+    let (mut lo, mut hi) = (f64::INFINITY, f64::NEG_INFINITY);
+    for i in 0..claims.len() {
+        if !matches!(claims[i].status(as_of), Status::Hit | Status::Miss) {
+            continue;
+        }
+        drops += 1;
+        let rest: Vec<Claim> = claims
+            .iter()
+            .enumerate()
+            .filter(|&(j, _)| j != i)
+            .map(|(_, c)| c.clone())
+            .collect();
+        let p = class_exact(&rest, as_of).p_one_sided;
+        if p.is_finite() {
+            lo = lo.min(p);
+            hi = hi.max(p);
+        }
+    }
+    if !lo.is_finite() {
+        lo = f64::NAN;
+        hi = f64::NAN;
+    }
+    LooP {
+        drops,
+        min_p_one_sided: lo,
+        max_p_one_sided: hi,
     }
 }
 

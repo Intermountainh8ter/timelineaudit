@@ -377,3 +377,7 @@ a simulation; no real horizon is scored.
 ## The hit-interval
 
 `results/2219-hit-interval.json` gives the exact (Clopper-Pearson) 95% interval on the hit rate of the resolved claims in `claims/aif-2025-graded.tsv`, as of 2026-12-04. Overall, 5 hits of 10 resolved claims give an interval of 0.187086 to 0.812914, a width of 0.625828. Capability, 1 hit of 4, gives 0.006309 to 0.80588, a width of 0.79957. The hit rate is therefore compatible with a wide range of true rates at this claim count. One post, authors' own grading; the interval treats claims as independent draws, which they are not.
+
+## The leave-one-out class p-value
+
+`results/2221-loo-p.json` drops each of the 10 resolved claims in `claims/aif-2025-graded.tsv` in turn (as of 2026-12-04) and recomputes the class-exact one-sided Fisher p-value. The smallest p over the drops is 0.119048 and the largest 0.404762, so no single drop brings it below 0.05. The drops are not independent tests, the grading is the source authors' own, and a non-significant p-value is not evidence of no difference.

@@ -551,3 +551,14 @@ Motivation: open question 10. The hit rate on the real claims is a share of 10 r
 - Falsifier: an overall width outside 0.60 to 0.65, or resolved counts other than 10 overall and 4 capability, on the same file and as-of date.
 - Command: `cargo run --locked -q --release -- hit-interval --claims claims/aif-2025-graded.tsv --as-of 2026-12-04 --out results/2219-hit-interval.json --seed 7`
 - Limit: one post, one source, authors' own grading; 10 resolved claims; the interval is conditional on the claims being independent draws, which they are not; no timing or Brier result.
+
+## 2026-12-07T00:40:18Z loo-p proposal:232324e8db35ff4fce2688dbf96b2f12aabfcf0fc1ecadcbcca1b4dfb06a7423
+
+Motivation: open question 10. The class-exact Fisher p-value rests on few graded claims; this section drops each resolved claim in turn and recomputes it, to see whether one claim carries the reading. Unclear and open verdicts are not scored, as before. No claim, label or verdict is changed. A rerun of 2220, which failed on the run command form, not on the idea.
+
+- Hypothesis: on `claims/aif-2025-graded.tsv` as of 2026-12-04, no single drop of one of the 10 resolved claims brings the capability-versus-pooled-economy-and-deployment one-sided Fisher p-value below 0.05, so the smallest p over the drops is at least 0.05.
+- Metric: `/loo_p/min_p_one_sided`; companions for the largest p and the number of drops.
+- Expected: min_p_one_sided stays at or above 0.05, about 0.12 (range 0.05 to 1.0).
+- Falsifier: any single-claim drop yielding a one-sided p-value below 0.05.
+- Command: `cargo run --locked -q --release -- loo-p --claims claims/aif-2025-graded.tsv --as-of 2026-12-04 --out results/2221-loo-p.json --seed 7`
+- Limit: one post, one source, authors' own grading; 10 resolved claims; drops are not independent tests; a non-significant p-value is not evidence of no difference; no timing or Brier result.
