@@ -3908,3 +3908,66 @@ pub fn class_exact(claims: &[Claim], as_of: i64) -> ClassExact {
         p_two_sided,
     }
 }
+
+/// Exact hypergeometric test of the short-lead hit count against long-lead
+/// claims (resolved claims only; short is a lead under 180 days).
+#[derive(Debug, Clone, PartialEq)]
+pub struct LeadExact {
+    pub short_hits: usize,
+    pub short_n: usize,
+    pub long_hits: usize,
+    pub long_n: usize,
+    pub p_one_sided: f64,
+    pub p_two_sided: f64,
+}
+
+/// Fisher exact p-values: one-sided for a short-lead hit count at or above
+/// the observed one, two-sided as the sum of tables no more likely than it.
+pub fn lead_exact(claims: &[Claim], as_of: i64) -> LeadExact {
+    let (mut sh, mut sn, mut lh, mut ln) = (0usize, 0usize, 0usize, 0usize);
+    for c in claims {
+        let hit = match c.status(as_of) {
+            Status::Hit => true,
+            Status::Miss => false,
+            _ => continue,
+        };
+        if c.due_on - c.made_on < 180 {
+            sn += 1;
+            sh += hit as usize;
+        } else {
+            ln += 1;
+            lh += hit as usize;
+        }
+    }
+    let (total, hits) = (sn + ln, sh + lh);
+    if sn == 0 || ln == 0 {
+        return LeadExact {
+            short_hits: sh,
+            short_n: sn,
+            long_hits: lh,
+            long_n: ln,
+            p_one_sided: f64::NAN,
+            p_two_sided: f64::NAN,
+        };
+    }
+    let pmf = |x: usize| {
+        if x > hits || x > sn || sn - x > total - hits {
+            return 0.0;
+        }
+        (ln_choose(hits, x) + ln_choose(total - hits, sn - x) - ln_choose(total, sn)).exp()
+    };
+    let p_obs = pmf(sh);
+    let p_one_sided: f64 = (sh..=sn.min(hits)).map(pmf).sum();
+    let p_two_sided: f64 = (0..=sn.min(hits))
+        .map(pmf)
+        .filter(|&p| p <= p_obs * (1.0 + 1e-9))
+        .sum();
+    LeadExact {
+        short_hits: sh,
+        short_n: sn,
+        long_hits: lh,
+        long_n: ln,
+        p_one_sided,
+        p_two_sided: p_two_sided.min(1.0),
+    }
+}

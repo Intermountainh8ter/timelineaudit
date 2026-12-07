@@ -369,3 +369,7 @@ a simulation; no real horizon is scored.
 ## The class-exact test
 
 `results/2217-class-exact.json` gives the exact hypergeometric (Fisher) test of the capability hit count against the pooled economy and deployment claims in `claims/aif-2025-graded.tsv`, as of 2026-12-04. Capability has 1 hit of 4 resolved claims and economy and deployment together 4 of 6. The one-sided p-value is 0.261905 and the two-sided p-value 0.52381. The capability-below-other ordering is therefore not distinguishable from random assignment of the hits at this claim count. One post, authors' own grading; a non-significant p-value is not evidence of no difference.
+
+## The lead-exact test
+
+`results/2218-lead-exact.json` gives the exact hypergeometric (Fisher) test of the short-lead hit count (due under 180 days after the claim was made) against long-lead claims in `claims/aif-2025-graded.tsv`, as of 2026-12-04. Short-lead has 2 hits of 4 resolved claims and long-lead 3 of 6. The one-sided p-value is 0.738095 and the two-sided p-value 1.000000, so no lead-time difference is detected at this claim count. One post, authors' own grading; all short-lead claims share one due date; a non-significant p-value is not evidence of no difference.

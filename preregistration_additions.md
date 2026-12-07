@@ -529,3 +529,14 @@ Motivation: open question 10. Section leave-one-out showed the capability hit ra
 - Falsifier: a one-sided exact p-value at or below 0.05, or outside 0.20 to 0.30, on the same file and as-of date.
 - Command: `cargo run --locked --release -- class-exact --claims claims/aif-2025-graded.tsv --as-of 2026-12-04 --seed 7 --out results/2217-class-exact.json`
 - Limit: one post, one source, authors' own grading; 10 resolved claims; a non-significant p-value is not evidence of no difference; no timing or Brier result.
+
+## 2026-12-07T00:24:05Z lead-exact proposal:09ba6e9cc077ce40086577c776f50d2c71b67b9aff6e42d261f249172aa306be
+
+Motivation: open question 11. The lead-time half (do short-lead claims resolve better than long-lead ones) has no owned test on real claims. This section gives the exact Fisher p-value for the hit rate of short-lead claims (due minus made under 180 days) against long-lead claims (180 days or more), resolved claims only; unclear and open verdicts are not scored, as before. No claim, label or verdict is changed.
+
+- Hypothesis: on `claims/aif-2025-graded.tsv` as of 2026-12-04, short-lead (2 hits of 4 resolved) and long-lead (3 hits of 6 resolved) hit rates are not distinguishable: the two-sided Fisher p-value is at least 0.9.
+- Metric: `/lead_exact/p_two_sided`; companion `/lead_exact/p_one_sided`.
+- Expected: p_two_sided is at least 0.9 (range 0.9 to 1.0).
+- Falsifier: a two-sided p-value below 0.9 at seed 7, or resolved counts different from 4 short-lead and 6 long-lead.
+- Command: `cargo run --locked -q --release -- lead-exact --claims claims/aif-2025-graded.tsv --as-of 2026-12-04 --out results/2218-lead-exact.json --seed 7`
+- Limit: one post, one source, authors' own grading; 10 resolved claims; the short-lead claims all share one due date, so lead time is confounded with that date; a non-significant p-value is not evidence of no difference; no timing or Brier result.
