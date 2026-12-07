@@ -381,3 +381,7 @@ a simulation; no real horizon is scored.
 ## The leave-one-out class p-value
 
 `results/2221-loo-p.json` drops each of the 10 resolved claims in `claims/aif-2025-graded.tsv` in turn (as of 2026-12-04) and recomputes the class-exact one-sided Fisher p-value. The smallest p over the drops is 0.119048 and the largest 0.404762, so no single drop brings it below 0.05. The drops are not independent tests, the grading is the source authors' own, and a non-significant p-value is not evidence of no difference.
+
+## The lead-interval
+
+`results/2223-lead-interval.json` gives the exact (Clopper-Pearson) 95% interval on the hit rate of short-lead (under 180 days) and long-lead claims in `claims/aif-2025-graded.tsv`, as of 2026-12-04. Short-lead, 2 hits of 4, gives 0.067586 to 0.932414, a width of 0.864828. Long-lead, 3 hits of 6, gives 0.118117 to 0.881883, a width of 0.763766. The two intervals overlap almost entirely. One post, authors' own grading; the short-lead claims share one due date; the intervals treat claims as independent draws, which they are not.

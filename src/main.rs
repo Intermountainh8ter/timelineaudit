@@ -4,8 +4,8 @@ use timelineaudit::{
     aggregation_audit, baseline_censoring, brier_gap_power, ceiling_doubling, class_exact,
     class_gap_power, class_mix, cluster_coverage, convention_audit, difficulty_spread, fit_points,
     flagged_runs, format_date, group_gap, group_json, hit_interval, iso_utc, json_escape, km_slip,
-    label_noise, lapse_misfit, lead_audit_censored, lead_exact, leave_one_out, loo_p,
-    pace_ratio_conventions, pace_snapshot, parse_claims, parse_date, pooling_rates,
+    label_noise, lapse_misfit, lead_audit_censored, lead_exact, lead_interval, leave_one_out,
+    loo_p, pace_ratio_conventions, pace_snapshot, parse_claims, parse_date, pooling_rates,
     pooling_spread_ci, power_brier, randomise_probs, resolver_error, revision_audit, score,
     selection_audit, slack_sensitivity, slip_cluster_boot, slip_cluster_null,
     slip_gap_censored_power, slip_gap_power, slip_gap_rounded, slip_gap_unequal_n,
@@ -30,6 +30,9 @@ USAGE:
 
   timelineaudit hit-interval --claims <claims.tsv> --as-of <date> --out <results.json> [--seed 7]
       Exact (Clopper-Pearson) 95% interval on the overall and capability hit rate.
+
+  timelineaudit lead-interval --claims <claims.tsv> --as-of <date> --out <results.json> [--seed 7]
+      Exact (Clopper-Pearson) 95% interval on the short-lead and long-lead hit rates.
 
   timelineaudit lead-exact --claims <claims.tsv> --as-of <date> --out <results.json> [--seed 7]
       Exact (Fisher) p-value for the short-lead (under 180 days) hit count
@@ -1896,6 +1899,54 @@ fn run() -> Result<(), String> {
                 num(r.capability_lower),
                 num(r.capability_upper),
                 num(r.capability_upper - r.capability_lower),
+                provenance(
+                    started,
+                    seed,
+                    clock.elapsed().as_secs_f64(),
+                    &format!("[{}]", sources.join(", "))
+                )
+            )
+        }
+        "lead-interval" => {
+            let (claims, as_of, path) = read_claims(&args)?;
+            if claims.is_empty() {
+                return Err(format!("{path}: no claims to score"));
+            }
+            let num = |v: f64| {
+                if v.is_finite() {
+                    format!("{v:.6}")
+                } else {
+                    "null".to_string()
+                }
+            };
+            let r = lead_interval(&claims, as_of);
+            let mut urls: Vec<&str> = claims.iter().map(|c| c.url.as_str()).collect();
+            urls.sort_unstable();
+            urls.dedup();
+            let sources: Vec<String> = urls
+                .iter()
+                .map(|u| {
+                    format!(
+                        "{{\"url\": \"{}\", \"license\": \"public blog post, quoted fragments only\"}}",
+                        json_escape(u)
+                    )
+                })
+                .collect();
+            format!(
+                "  \"kind\": \"lead-interval\",\n  \"simulated\": false,\n  \"claims_file\": \"{}\",\n  \"as_of\": \"{}\",\n  \"n_claims\": {},\n  \"lead_interval\": {{\n    \"short_hits\": {},\n    \"short_n\": {},\n    \"short_lower\": {},\n    \"short_upper\": {},\n    \"short_width\": {},\n    \"long_hits\": {},\n    \"long_n\": {},\n    \"long_lower\": {},\n    \"long_upper\": {},\n    \"long_width\": {}\n  }},\n{}",
+                json_escape(&path),
+                format_date(as_of),
+                claims.len(),
+                r.short_hits,
+                r.short_n,
+                num(r.short_lower),
+                num(r.short_upper),
+                num(r.short_upper - r.short_lower),
+                r.long_hits,
+                r.long_n,
+                num(r.long_lower),
+                num(r.long_upper),
+                num(r.long_upper - r.long_lower),
                 provenance(
                     started,
                     seed,

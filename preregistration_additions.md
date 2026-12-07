@@ -562,3 +562,14 @@ Motivation: open question 10. The class-exact Fisher p-value rests on few graded
 - Falsifier: any single-claim drop yielding a one-sided p-value below 0.05.
 - Command: `cargo run --locked -q --release -- loo-p --claims claims/aif-2025-graded.tsv --as-of 2026-12-04 --out results/2221-loo-p.json --seed 7`
 - Limit: one post, one source, authors' own grading; 10 resolved claims; drops are not independent tests; a non-significant p-value is not evidence of no difference; no timing or Brier result.
+
+## 2026-12-07T00:48:16Z lead-interval proposal:395c5b2131ffe1bd3a3aaf98a9e1a72e5826ff6ae920f428b2a050ab060b7c40
+
+Motivation: open question 11. The short-lead and long-lead hit rates rest on few resolved claims; this section states the exact 95% Clopper-Pearson interval on each. Lead is due minus made, short under 180 days, as in lead-exact. Unclear and open verdicts are not scored. No claim, label or verdict is changed.
+
+- Hypothesis: on `claims/aif-2025-graded.tsv` as of 2026-12-04, the exact 95% interval on the short-lead hit rate (2 of 4) has width between 0.85 and 0.88 and the long-lead interval (3 of 6) has width between 0.75 and 0.78, so the short-lead interval is wider and the two overlap almost entirely.
+- Metric: `/lead_interval/short_width`; companions for the long-lead interval.
+- Expected: short_width about 0.865 (range 0.85 to 0.88); long_width about 0.764.
+- Falsifier: a short-lead width outside 0.85 to 0.88, or a long-lead width outside 0.75 to 0.78, or lead counts other than 2 of 4 and 3 of 6.
+- Command: `cargo run --locked -q --release -- lead-interval --claims claims/aif-2025-graded.tsv --as-of 2026-12-04 --out results/2223-lead-interval.json --seed 7`
+- Limit: one post, one source, authors' own grading; 10 resolved claims; short-lead claims share one due date; claims are not independent draws; no timing or Brier result.

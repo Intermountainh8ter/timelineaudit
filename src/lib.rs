@@ -4117,3 +4117,46 @@ pub fn hit_interval(claims: &[Claim], as_of: i64) -> HitInterval {
         capability_upper,
     }
 }
+
+/// Hit-rate intervals for short-lead (under 180 days) and long-lead claims.
+#[derive(Debug, Clone, PartialEq)]
+pub struct LeadInterval {
+    pub short_hits: usize,
+    pub short_n: usize,
+    pub short_lower: f64,
+    pub short_upper: f64,
+    pub long_hits: usize,
+    pub long_n: usize,
+    pub long_lower: f64,
+    pub long_upper: f64,
+}
+
+pub fn lead_interval(claims: &[Claim], as_of: i64) -> LeadInterval {
+    let (mut sh, mut sn, mut lh, mut ln) = (0usize, 0usize, 0usize, 0usize);
+    for c in claims {
+        let hit = match c.status(as_of) {
+            Status::Hit => true,
+            Status::Miss => false,
+            _ => continue,
+        };
+        if c.due_on - c.made_on < 180 {
+            sn += 1;
+            sh += hit as usize;
+        } else {
+            ln += 1;
+            lh += hit as usize;
+        }
+    }
+    let (short_lower, short_upper) = clopper_pearson(sh, sn, 0.95);
+    let (long_lower, long_upper) = clopper_pearson(lh, ln, 0.95);
+    LeadInterval {
+        short_hits: sh,
+        short_n: sn,
+        short_lower,
+        short_upper,
+        long_hits: lh,
+        long_n: ln,
+        long_lower,
+        long_upper,
+    }
+}
