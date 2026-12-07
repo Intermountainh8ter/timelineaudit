@@ -385,3 +385,7 @@ a simulation; no real horizon is scored.
 ## The lead-interval
 
 `results/2223-lead-interval.json` gives the exact (Clopper-Pearson) 95% interval on the hit rate of short-lead (under 180 days) and long-lead claims in `claims/aif-2025-graded.tsv`, as of 2026-12-04. Short-lead, 2 hits of 4, gives 0.067586 to 0.932414, a width of 0.864828. Long-lead, 3 hits of 6, gives 0.118117 to 0.881883, a width of 0.763766. The two intervals overlap almost entirely. One post, authors' own grading; the short-lead claims share one due date; the intervals treat claims as independent draws, which they are not.
+
+## The mid-p check
+
+`results/2224-mid-p.json` gives the one-sided mid-p value for the capability hit count (1 of 4) against the pooled economy and deployment claims (4 of 6): 0.142857, against 0.261905 for the class-exact one-sided p-value. It stays above 0.05 on 10 resolved claims, so the capability shortfall is not distinguishable from chance even under the less conservative test. One post, authors' own grading; not evidence of no difference.

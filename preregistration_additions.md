@@ -573,3 +573,14 @@ Motivation: open question 11. The short-lead and long-lead hit rates rest on few
 - Falsifier: a short-lead width outside 0.85 to 0.88, or a long-lead width outside 0.75 to 0.78, or lead counts other than 2 of 4 and 3 of 6.
 - Command: `cargo run --locked -q --release -- lead-interval --claims claims/aif-2025-graded.tsv --as-of 2026-12-04 --out results/2223-lead-interval.json --seed 7`
 - Limit: one post, one source, authors' own grading; 10 resolved claims; short-lead claims share one due date; claims are not independent draws; no timing or Brier result.
+
+## 2026-12-07T00:55:00Z mid-p proposal:c9f73461bdb76ac31d16e651812d97beb88ea4af4f7989c8e144b27df578ab5d
+
+Motivation: open question 10. The class-exact one-sided Fisher p-value is conservative at small counts; this section states the less conservative mid-p value for the same comparison. Unclear and open verdicts are not scored. No claim, label or verdict is changed.
+
+- Hypothesis: on `claims/aif-2025-graded.tsv` as of 2026-12-04, with capability 1 of 4 and economy plus deployment 4 of 6 resolved hits, the one-sided mid-p value (Fisher tail below the observed count plus half the observed table probability) is between 0.14 and 0.145, below the class-exact one-sided p, and above 0.05.
+- Metric: `/mid_p/p_one_sided`.
+- Expected: about 0.142857, within 0.14 to 0.145.
+- Falsifier: a value outside 0.14 to 0.145, a value at or below 0.05, or resolved counts other than capability 1 of 4 and other 4 of 6.
+- Command: `cargo run --locked -q --release -- mid-p --claims claims/aif-2025-graded.tsv --as-of 2026-12-04 --out results/2224-mid-p.json --seed 7`
+- Limit: one post, one source, authors' own grading; 10 resolved claims; a non-significant p-value is not evidence of no difference; no timing or Brier result.

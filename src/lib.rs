@@ -3927,6 +3927,24 @@ pub fn class_exact(claims: &[Claim], as_of: i64) -> ClassExact {
     }
 }
 
+/// Mid-p one-sided Fisher p-value for the capability hit count against the
+/// pooled economy and deployment claims: the tail strictly below the observed
+/// count plus half the observed table probability. NaN when a group is empty.
+pub fn mid_p_one_sided(claims: &[Claim], as_of: i64) -> f64 {
+    let r = class_exact(claims, as_of);
+    if !r.p_one_sided.is_finite() {
+        return f64::NAN;
+    }
+    let (cn, total, hits, x) = (
+        r.capability_n,
+        r.capability_n + r.other_n,
+        r.capability_hits + r.other_hits,
+        r.capability_hits,
+    );
+    let p_obs = (ln_choose(hits, x) + ln_choose(total - hits, cn - x) - ln_choose(total, cn)).exp();
+    r.p_one_sided - 0.5 * p_obs
+}
+
 /// Smallest and largest class-exact one-sided p-value over single drops of a
 /// resolved claim.
 #[derive(Debug, Clone, PartialEq)]
