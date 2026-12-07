@@ -365,3 +365,7 @@ a simulation; no real horizon is scored.
 ## The pooling audit
 
 `results/2215-pooling-spread.json` pools the hit rate on `claims/aif-2025-graded.tsv` (13 claims, 10 resolved, as of 2026-12-04) three ways. Per claim it is 0.5; as the unweighted mean of class hit rates it is 0.527778; as the median of class hit rates it is 0.333333. The spread between the highest and lowest is 0.194444, and the median-over-classes rate is the lowest. A 2000-resample bootstrap over claims gives an interval on that spread from 0.0 to 0.545455, so with 10 resolved claims the size of the spread is not pinned down. One post, authors' own grading; no timing or Brier result.
+
+## The class-exact test
+
+`results/2217-class-exact.json` gives the exact hypergeometric (Fisher) test of the capability hit count against the pooled economy and deployment claims in `claims/aif-2025-graded.tsv`, as of 2026-12-04. Capability has 1 hit of 4 resolved claims and economy and deployment together 4 of 6. The one-sided p-value is 0.261905 and the two-sided p-value 0.52381. The capability-below-other ordering is therefore not distinguishable from random assignment of the hits at this claim count. One post, authors' own grading; a non-significant p-value is not evidence of no difference.

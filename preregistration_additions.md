@@ -518,3 +518,14 @@ Motivation: open question 10. The AI Futures authors say that aggregating over i
 - Falsifier: a spread below 0.15 or above 0.25, or the median-over-classes rate not the lowest of the three. A bootstrap lower end below 0.05 is reported as it is and is not read as evidence that pooling matters.
 - Command: `cargo run --locked --release -- pooling-spread --claims claims/aif-2025-graded.tsv --as-of 2026-12-04 --seed 7 --resamples 2000 --out results/2215-pooling-spread.json`
 - Limit: one post, one source, 13 claims, authors' own grading; no timing or Brier result.
+
+## 2026-12-07T00:19:02Z class-exact proposal:fae0481d59617ed680c5d496455fd10de6c03a1573118c2f2d9f65f1d9bd607e
+
+Motivation: open question 10. Section leave-one-out showed the capability hit rate below the pooled economy and deployment hit rate under every single-claim drop; this section states the same ordering with an exact significance level. Under the null that the hits are assigned to resolved claims at random, the capability hit count follows a hypergeometric distribution. Unclear and open verdicts are not scored, as before. No claim, label or verdict is changed. A rerun of 2216, which failed on lint, not on the idea.
+
+- Hypothesis: on `claims/aif-2025-graded.tsv` as of 2026-12-04 (10 resolved claims, 5 hits; capability 1 hit of 4, economy and deployment 4 hits of 6), the exact one-sided hypergeometric p-value for a capability hit count at or below the observed one is 0.261905 (range 0.20 to 0.30) and the exact two-sided p-value is above 0.05.
+- Metric: `/class_exact/p_one_sided`; companion `/class_exact/p_two_sided`.
+- Expected: p_one_sided about 0.261905, above 0.05.
+- Falsifier: a one-sided exact p-value at or below 0.05, or outside 0.20 to 0.30, on the same file and as-of date.
+- Command: `cargo run --locked --release -- class-exact --claims claims/aif-2025-graded.tsv --as-of 2026-12-04 --seed 7 --out results/2217-class-exact.json`
+- Limit: one post, one source, authors' own grading; 10 resolved claims; a non-significant p-value is not evidence of no difference; no timing or Brier result.

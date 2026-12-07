@@ -1,0 +1,16 @@
+{
+  "kind": "class-exact",
+  "simulated": false,
+  "claims_file": "claims/aif-2025-graded.tsv",
+  "as_of": "2026-12-04",
+  "n_claims": 13,
+  "class_exact": {
+    "capability_hits": 1,
+    "capability_n": 4,
+    "other_hits": 4,
+    "other_n": 6,
+    "p_one_sided": 0.261905,
+    "p_two_sided": 0.523810
+  },
+  "provenance": {"started_at": "2026-12-07T00:19:45Z", "seeds": [7], "command": "target/release/timelineaudit class-exact --claims claims/aif-2025-graded.tsv --as-of 2026-12-04 --seed 7 --out results/2217-class-exact.json", "hardware": "linux x86_64", "wall_s": 0.000, "data_sources": [{"url": "https://blog.aifutures.org/p/grading-ai-2027s-2025-predictions", "license": "public blog post, quoted fragments only"}]}
+}

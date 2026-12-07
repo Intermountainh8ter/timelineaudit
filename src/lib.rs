@@ -2759,10 +2759,10 @@ pub fn brier_gap_power(seed: u64, sizes: &[usize], draws: usize, boot: usize) ->
         .iter()
         .map(|&n| {
             let mut rng = Rng::new(seed ^ (n as u64).wrapping_mul(0x9E37_79B9_7F4A_7C15));
-            let mut run = |planted: bool, rng: &mut Rng| {
+            let run = |planted: bool, rng: &mut Rng| {
                 let mut excl = 0usize;
                 for _ in 0..draws {
-                    let mut gen = |state_half: bool, rng: &mut Rng| -> Vec<f64> {
+                    let gen = |state_half: bool, rng: &mut Rng| -> Vec<f64> {
                         (0..n)
                             .map(|_| {
                                 let p = 0.1 + 0.8 * rng.unit();
@@ -2840,7 +2840,7 @@ pub fn slip_gap_power(
         .iter()
         .map(|&n| {
             let mut rng = Rng::new(seed ^ (n as u64).wrapping_mul(0x9E37_79B9_7F4A_7C15));
-            let mut run = |shift: f64, rng: &mut Rng| {
+            let run = |shift: f64, rng: &mut Rng| {
                 let mut excl = 0usize;
                 for _ in 0..draws {
                     let a: Vec<f64> = (0..n).map(|_| 3.0 * gauss(rng)).collect();
@@ -2900,7 +2900,7 @@ pub fn slip_gap_censored_power(
         .iter()
         .map(|&n| {
             let mut rng = Rng::new(seed ^ (n as u64).wrapping_mul(0x9E37_79B9_7F4A_7C15));
-            let mut run = |shift: f64, rng: &mut Rng| {
+            let run = |shift: f64, rng: &mut Rng| {
                 let mut excl = 0usize;
                 for _ in 0..draws {
                     let a: Vec<f64> = (0..n).map(|_| (3.0 * gauss(rng)).min(cap)).collect();
@@ -3431,7 +3431,7 @@ pub fn slip_cluster_null(
             let mut rng = Rng::new(seed ^ (n as u64).wrapping_mul(0x9E37_79B9_7F4A_7C15));
             let (mut ec, mut ei) = (0usize, 0usize);
             for _ in 0..draws {
-                let mut clustered_class = |rng: &mut Rng| -> Vec<f64> {
+                let clustered_class = |rng: &mut Rng| -> Vec<f64> {
                     let offsets: Vec<f64> = (0..SOURCES).map(|_| 3.0 * gauss(rng)).collect();
                     (0..n)
                         .map(|i| offsets[i * SOURCES / n] + 3.0 * gauss(rng))
@@ -3525,7 +3525,7 @@ pub fn slip_cluster_boot(
             let mut run = |shift: f64| -> (f64, f64) {
                 let (mut ec, mut ei) = (0usize, 0usize);
                 for _ in 0..draws {
-                    let mut class = |rng: &mut Rng, shift: f64| -> Vec<Vec<f64>> {
+                    let class = |rng: &mut Rng, shift: f64| -> Vec<Vec<f64>> {
                         let mut g: Vec<Vec<f64>> = vec![Vec::new(); SOURCES];
                         let offsets: Vec<f64> = (0..SOURCES).map(|_| 3.0 * gauss(rng)).collect();
                         for i in 0..n {
@@ -3844,4 +3844,67 @@ pub fn pooling_spread_ci(claims: &[Claim], as_of: i64, resamples: usize, seed: u
         resamples,
         seed,
     )
+}
+
+/// Exact hypergeometric test of the capability hit count against the pooled
+/// economy and deployment claims (resolved claims only).
+#[derive(Debug, Clone, PartialEq)]
+pub struct ClassExact {
+    pub capability_hits: usize,
+    pub capability_n: usize,
+    pub other_hits: usize,
+    pub other_n: usize,
+    pub p_one_sided: f64,
+    pub p_two_sided: f64,
+}
+
+/// Fisher exact p-values: one-sided for a capability hit count at or below
+/// the observed one, two-sided as the sum of tables no more likely than it.
+pub fn class_exact(claims: &[Claim], as_of: i64) -> ClassExact {
+    let (mut ch, mut cn, mut oh, mut on) = (0usize, 0usize, 0usize, 0usize);
+    for c in claims {
+        let hit = match c.status(as_of) {
+            Status::Hit => true,
+            Status::Miss => false,
+            _ => continue,
+        };
+        if c.class == "capability" {
+            cn += 1;
+            ch += hit as usize;
+        } else if c.class == "economy" || c.class == "deployment" {
+            on += 1;
+            oh += hit as usize;
+        }
+    }
+    let (total, hits) = (cn + on, ch + oh);
+    if cn == 0 || on == 0 {
+        return ClassExact {
+            capability_hits: ch,
+            capability_n: cn,
+            other_hits: oh,
+            other_n: on,
+            p_one_sided: f64::NAN,
+            p_two_sided: f64::NAN,
+        };
+    }
+    let pmf = |x: usize| {
+        if x > hits || cn - x.min(cn) > total - hits || x > cn {
+            return 0.0;
+        }
+        (ln_choose(hits, x) + ln_choose(total - hits, cn - x) - ln_choose(total, cn)).exp()
+    };
+    let p_obs = pmf(ch);
+    let p_one_sided: f64 = (0..=ch).map(pmf).sum();
+    let p_two_sided: f64 = (0..=cn.min(hits))
+        .map(pmf)
+        .filter(|&p| p <= p_obs * (1.0 + 1e-9))
+        .sum();
+    ClassExact {
+        capability_hits: ch,
+        capability_n: cn,
+        other_hits: oh,
+        other_n: on,
+        p_one_sided,
+        p_two_sided,
+    }
 }
