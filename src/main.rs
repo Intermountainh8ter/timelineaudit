@@ -5,17 +5,21 @@ use timelineaudit::{
     class_mix, cluster_coverage, convention_audit, difficulty_spread, fit_points, flagged_runs,
     format_date, group_gap, group_json, iso_utc, json_escape, km_slip, label_noise, lapse_misfit,
     lead_audit_censored, leave_one_out, pace_ratio_conventions, pace_snapshot, parse_claims,
-    parse_date, power_brier, randomise_probs, resolver_error, revision_audit, score,
-    selection_audit, slack_sensitivity, slip_cluster_boot, slip_cluster_null,
-    slip_gap_censored_power, slip_gap_power, slip_gap_rounded, slip_gap_unequal_n,
-    slip_outlier_null, slip_spread_null, slope_misfit_coverage, snapshot_count, suite_refresh,
-    synth_claims, synth_claims_made_on, task_influence, tasks_per_model, unclear_bounds,
-    window_spread, Forecaster, Pick, Status,
+    parse_date, pooling_rates, pooling_spread_ci, power_brier, randomise_probs, resolver_error,
+    revision_audit, score, selection_audit, slack_sensitivity, slip_cluster_boot,
+    slip_cluster_null, slip_gap_censored_power, slip_gap_power, slip_gap_rounded,
+    slip_gap_unequal_n, slip_outlier_null, slip_spread_null, slope_misfit_coverage, snapshot_count,
+    suite_refresh, synth_claims, synth_claims_made_on, task_influence, tasks_per_model,
+    unclear_bounds, window_spread, Forecaster, Pick, Status,
 };
 
 const USAGE: &str = "timelineaudit: score dated claims from AGI-timeline scenarios against what happened
 
 USAGE:
+  timelineaudit pooling-spread --claims <claims.tsv> --as-of <date> --out <results.json> [--seed 7] [--resamples 2000]
+      Hit rate pooled per claim, as the mean of class rates and as the median
+      of class rates, with a bootstrap interval on the spread between them.
+
   timelineaudit leave-one-out --claims <claims.tsv> --as-of <date> --out <results.json> [--seed 7]
       Drop each claim in turn and report the capability hit rate, the pooled
       economy and deployment hit rate and the gap between them.
@@ -1650,6 +1654,56 @@ fn run() -> Result<(), String> {
                 below,
                 num(min_gap),
                 blocks.join(",\n"),
+                provenance(
+                    started,
+                    seed,
+                    clock.elapsed().as_secs_f64(),
+                    &format!("[{}]", sources.join(", "))
+                )
+            )
+        }
+        "pooling-spread" => {
+            let (claims, as_of, path) = read_claims(&args)?;
+            if claims.is_empty() {
+                return Err(format!("{path}: no claims to score"));
+            }
+            let num = |v: f64| {
+                if v.is_finite() {
+                    format!("{v:.6}")
+                } else {
+                    "null".to_string()
+                }
+            };
+            let all: Vec<&timelineaudit::Claim> = claims.iter().collect();
+            let r = pooling_rates(&all, as_of);
+            let (lo, hi) = pooling_spread_ci(&claims, as_of, resamples, seed);
+            let median_lowest =
+                r.median_of_classes <= r.per_claim && r.median_of_classes <= r.mean_of_classes;
+            let mut urls: Vec<&str> = claims.iter().map(|c| c.url.as_str()).collect();
+            urls.sort_unstable();
+            urls.dedup();
+            let sources: Vec<String> = urls
+                .iter()
+                .map(|u| {
+                    format!(
+                        "{{\"url\": \"{}\", \"license\": \"public blog post, quoted fragments only\"}}",
+                        json_escape(u)
+                    )
+                })
+                .collect();
+            format!(
+                "  \"kind\": \"pooling-spread\",\n  \"simulated\": false,\n  \"claims_file\": \"{}\",\n  \"as_of\": \"{}\",\n  \"n_claims\": {},\n  \"resamples\": {},\n  \"pooling_spread\": {{\n    \"per_claim_hit_rate\": {},\n    \"mean_of_class_hit_rates\": {},\n    \"median_of_class_hit_rates\": {},\n    \"median_is_lowest\": {},\n    \"max_minus_min_hit_rate\": {},\n    \"max_minus_min_ci_low\": {},\n    \"max_minus_min_ci_high\": {}\n  }},\n{}",
+                json_escape(&path),
+                format_date(as_of),
+                claims.len(),
+                resamples,
+                num(r.per_claim),
+                num(r.mean_of_classes),
+                num(r.median_of_classes),
+                median_lowest,
+                num(r.max_minus_min),
+                num(lo),
+                num(hi),
                 provenance(
                     started,
                     seed,

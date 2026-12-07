@@ -1,0 +1,18 @@
+{
+  "kind": "pooling-spread",
+  "simulated": false,
+  "claims_file": "claims/aif-2025-graded.tsv",
+  "as_of": "2026-12-04",
+  "n_claims": 13,
+  "resamples": 2000,
+  "pooling_spread": {
+    "per_claim_hit_rate": 0.500000,
+    "mean_of_class_hit_rates": 0.527778,
+    "median_of_class_hit_rates": 0.333333,
+    "median_is_lowest": true,
+    "max_minus_min_hit_rate": 0.194444,
+    "max_minus_min_ci_low": 0.000000,
+    "max_minus_min_ci_high": 0.545455
+  },
+  "provenance": {"started_at": "2026-12-07T00:11:10Z", "seeds": [7], "command": "target/release/timelineaudit pooling-spread --claims claims/aif-2025-graded.tsv --as-of 2026-12-04 --seed 7 --resamples 2000 --out results/2215-pooling-spread.json", "hardware": "linux x86_64", "wall_s": 0.002, "data_sources": [{"url": "https://blog.aifutures.org/p/grading-ai-2027s-2025-predictions", "license": "public blog post, quoted fragments only"}]}
+}

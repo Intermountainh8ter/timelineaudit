@@ -507,3 +507,14 @@ Motivation: open question 10. Section aif-2025-by-class found the capability hit
 - Falsifier: any single-claim drop in which the capability hit rate is at or above the pooled economy and deployment hit rate, or a smallest gap outside 0.30 to 0.40.
 - Command: `cargo run --release --locked -- leave-one-out --claims claims/aif-2025-graded.tsv --as-of 2026-12-04 --seed 7 --out results/1955-leave-one-out.json`
 - Limit: one post, one source, 13 claims, authors' own grading; a single-drop check does not cover two claims removed together; no timing or Brier result.
+
+## 2026-12-07T00:10:30Z pooling-spread proposal:0cae6b47dc2f5618345ebff86a6d374b2b6d2781aa59d8d6681e6878feb4d15f
+
+Motivation: open question 10. The AI Futures authors say that aggregating over individual predictions instead of categories raises their pace figure. This section asks the same of the hit rate: how far it moves when the 13 graded claims are pooled per claim, as the unweighted mean of class hit rates, or as the median of class hit rates (classes with at least one resolved claim). Unclear and open verdicts are not scored, as before. No claim, label or verdict is changed.
+
+- Hypothesis: on `claims/aif-2025-graded.tsv` as of 2026-12-04 (10 resolved, 3 unclear unscored), the spread (max minus min) between the three pooled hit rates is between 0.15 and 0.25, and the median-over-classes rate is the lowest of the three.
+- Metric: `/pooling_spread/max_minus_min_hit_rate`; a seeded bootstrap over claims gives an interval on the spread.
+- Expected: about 0.194, within 0.15 to 0.25.
+- Falsifier: a spread below 0.15 or above 0.25, or the median-over-classes rate not the lowest of the three. A bootstrap lower end below 0.05 is reported as it is and is not read as evidence that pooling matters.
+- Command: `cargo run --locked --release -- pooling-spread --claims claims/aif-2025-graded.tsv --as-of 2026-12-04 --seed 7 --resamples 2000 --out results/2215-pooling-spread.json`
+- Limit: one post, one source, 13 claims, authors' own grading; no timing or Brier result.

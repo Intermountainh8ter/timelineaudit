@@ -3778,3 +3778,70 @@ pub fn leave_one_out(claims: &[Claim], as_of: i64) -> Vec<LeaveOneOut> {
         })
         .collect()
 }
+
+/// Hit rate pooled three ways over the resolved claims.
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub struct PoolingRates {
+    pub per_claim: f64,
+    pub mean_of_classes: f64,
+    pub median_of_classes: f64,
+    pub max_minus_min: f64,
+}
+
+/// Hit rate per claim, as the unweighted mean of class hit rates and as the
+/// median of class hit rates, over classes with at least one resolved claim.
+/// Unclear and open claims are not scored. All NaN when nothing is resolved.
+pub fn pooling_rates(claims: &[&Claim], as_of: i64) -> PoolingRates {
+    let (mut h, mut n) = (0usize, 0usize);
+    let mut classes: Vec<f64> = Vec::new();
+    for class in CLASSES {
+        let (mut ch, mut cn) = (0usize, 0usize);
+        for c in claims.iter().filter(|c| c.class == *class) {
+            match c.status(as_of) {
+                Status::Hit => {
+                    ch += 1;
+                    cn += 1;
+                }
+                Status::Miss => cn += 1,
+                _ => {}
+            }
+        }
+        if cn > 0 {
+            classes.push(ch as f64 / cn as f64);
+        }
+        h += ch;
+        n += cn;
+    }
+    if n == 0 {
+        return PoolingRates {
+            per_claim: f64::NAN,
+            mean_of_classes: f64::NAN,
+            median_of_classes: f64::NAN,
+            max_minus_min: f64::NAN,
+        };
+    }
+    let per_claim = h as f64 / n as f64;
+    let mean_of_classes = classes.iter().sum::<f64>() / classes.len() as f64;
+    let median_of_classes = median(&mut classes);
+    let hi = per_claim.max(mean_of_classes).max(median_of_classes);
+    let lo = per_claim.min(mean_of_classes).min(median_of_classes);
+    PoolingRates {
+        per_claim,
+        mean_of_classes,
+        median_of_classes,
+        max_minus_min: hi - lo,
+    }
+}
+
+/// Percentile bootstrap interval over claims for the spread of `pooling_rates`.
+pub fn pooling_spread_ci(claims: &[Claim], as_of: i64, resamples: usize, seed: u64) -> (f64, f64) {
+    bootstrap_ci(
+        claims.len(),
+        |idx| {
+            let part: Vec<&Claim> = idx.iter().map(|&i| &claims[i]).collect();
+            pooling_rates(&part, as_of).max_minus_min
+        },
+        resamples,
+        seed,
+    )
+}

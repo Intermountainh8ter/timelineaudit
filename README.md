@@ -361,3 +361,7 @@ a simulation; no real horizon is scored.
 ## The leave-one-claim-out check
 
 `results/1955-leave-one-out.json` drops each of the 13 claims in `claims/aif-2025-graded.tsv` in turn and recomputes the capability hit rate and the pooled economy and deployment hit rate. The capability rate is below the pooled rate in 13 of 13 drops, and the smallest gap is 0.333333. One source, authors' own grading; two claims dropped together are not checked.
+
+## The pooling audit
+
+`results/2215-pooling-spread.json` pools the hit rate on `claims/aif-2025-graded.tsv` (13 claims, 10 resolved, as of 2026-12-04) three ways. Per claim it is 0.5; as the unweighted mean of class hit rates it is 0.527778; as the median of class hit rates it is 0.333333. The spread between the highest and lowest is 0.194444, and the median-over-classes rate is the lowest. A 2000-resample bootstrap over claims gives an interval on that spread from 0.0 to 0.545455, so with 10 resolved claims the size of the spread is not pinned down. One post, authors' own grading; no timing or Brier result.
