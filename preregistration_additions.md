@@ -584,3 +584,14 @@ Motivation: open question 10. The class-exact one-sided Fisher p-value is conser
 - Falsifier: a value outside 0.14 to 0.145, a value at or below 0.05, or resolved counts other than capability 1 of 4 and other 4 of 6.
 - Command: `cargo run --locked -q --release -- mid-p --claims claims/aif-2025-graded.tsv --as-of 2026-12-04 --out results/2224-mid-p.json --seed 7`
 - Limit: one post, one source, authors' own grading; 10 resolved claims; a non-significant p-value is not evidence of no difference; no timing or Brier result.
+
+## 2026-12-07T01:00:10Z wilson-interval proposal:2d803cca5147219ebb83954f43f8176d380b68bfab8ffa68b571edcb8c78ac91
+
+Motivation: open question 10. The Clopper-Pearson intervals on the hit rates are conservative at small counts; this section states the 95% Wilson score interval for the overall and capability hit rates as a narrower companion. Unclear and open verdicts are not scored. No claim, label or verdict is changed.
+
+- Hypothesis: on `claims/aif-2025-graded.tsv` as of 2026-12-04 (10 resolved claims, 5 hits; capability 1 of 4), the 95% Wilson score interval on the overall hit rate has width between 0.52 and 0.54 and is narrower than the Clopper-Pearson width, and the capability Wilson interval has width between 0.64 and 0.67.
+- Metric: `/wilson_interval/overall_width`; companion for the capability interval.
+- Expected: overall_width about 0.526814 (range 0.52 to 0.54); capability_width about 0.653771.
+- Falsifier: an overall width outside 0.52 to 0.54, or a capability width outside 0.64 to 0.67, or resolved counts other than 10 overall (5 hits) and 4 capability (1 hit).
+- Command: `cargo run --locked -q --release -- wilson-interval --claims claims/aif-2025-graded.tsv --as-of 2026-12-04 --out results/2225-wilson-interval.json --seed 7`
+- Limit: one post, one source, authors' own grading; 10 resolved claims; claims are not independent draws; no timing or Brier result.

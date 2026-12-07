@@ -11,7 +11,7 @@ use timelineaudit::{
     slip_gap_censored_power, slip_gap_power, slip_gap_rounded, slip_gap_unequal_n,
     slip_outlier_null, slip_spread_null, slope_misfit_coverage, snapshot_count, suite_refresh,
     synth_claims, synth_claims_made_on, task_influence, tasks_per_model, unclear_bounds,
-    window_spread, Forecaster, Pick, Status,
+    wilson_interval, window_spread, Forecaster, Pick, Status,
 };
 
 const USAGE: &str = "timelineaudit: score dated claims from AGI-timeline scenarios against what happened
@@ -31,6 +31,9 @@ USAGE:
 
   timelineaudit hit-interval --claims <claims.tsv> --as-of <date> --out <results.json> [--seed 7]
       Exact (Clopper-Pearson) 95% interval on the overall and capability hit rate.
+
+  timelineaudit wilson-interval --claims <claims.tsv> --as-of <date> --out <results.json> [--seed 7]
+      95% Wilson score interval on the overall and capability hit rates.
 
   timelineaudit lead-interval --claims <claims.tsv> --as-of <date> --out <results.json> [--seed 7]
       Exact (Clopper-Pearson) 95% interval on the short-lead and long-lead hit rates.
@@ -1932,6 +1935,54 @@ fn run() -> Result<(), String> {
                 .collect();
             format!(
                 "  \"kind\": \"hit-interval\",\n  \"simulated\": false,\n  \"claims_file\": \"{}\",\n  \"as_of\": \"{}\",\n  \"n_claims\": {},\n  \"hit_interval\": {{\n    \"hits\": {},\n    \"n\": {},\n    \"overall_lower\": {},\n    \"overall_upper\": {},\n    \"overall_width\": {},\n    \"capability_hits\": {},\n    \"capability_n\": {},\n    \"capability_lower\": {},\n    \"capability_upper\": {},\n    \"capability_width\": {}\n  }},\n{}",
+                json_escape(&path),
+                format_date(as_of),
+                claims.len(),
+                r.hits,
+                r.n,
+                num(r.lower),
+                num(r.upper),
+                num(r.upper - r.lower),
+                r.capability_hits,
+                r.capability_n,
+                num(r.capability_lower),
+                num(r.capability_upper),
+                num(r.capability_upper - r.capability_lower),
+                provenance(
+                    started,
+                    seed,
+                    clock.elapsed().as_secs_f64(),
+                    &format!("[{}]", sources.join(", "))
+                )
+            )
+        }
+        "wilson-interval" => {
+            let (claims, as_of, path) = read_claims(&args)?;
+            if claims.is_empty() {
+                return Err(format!("{path}: no claims to score"));
+            }
+            let num = |v: f64| {
+                if v.is_finite() {
+                    format!("{v:.6}")
+                } else {
+                    "null".to_string()
+                }
+            };
+            let r = wilson_interval(&claims, as_of);
+            let mut urls: Vec<&str> = claims.iter().map(|c| c.url.as_str()).collect();
+            urls.sort_unstable();
+            urls.dedup();
+            let sources: Vec<String> = urls
+                .iter()
+                .map(|u| {
+                    format!(
+                        "{{\"url\": \"{}\", \"license\": \"public blog post, quoted fragments only\"}}",
+                        json_escape(u)
+                    )
+                })
+                .collect();
+            format!(
+                "  \"kind\": \"wilson-interval\",\n  \"simulated\": false,\n  \"claims_file\": \"{}\",\n  \"as_of\": \"{}\",\n  \"n_claims\": {},\n  \"wilson_interval\": {{\n    \"hits\": {},\n    \"n\": {},\n    \"overall_lower\": {},\n    \"overall_upper\": {},\n    \"overall_width\": {},\n    \"capability_hits\": {},\n    \"capability_n\": {},\n    \"capability_lower\": {},\n    \"capability_upper\": {},\n    \"capability_width\": {}\n  }},\n{}",
                 json_escape(&path),
                 format_date(as_of),
                 claims.len(),

@@ -389,3 +389,7 @@ a simulation; no real horizon is scored.
 ## The mid-p check
 
 `results/2224-mid-p.json` gives the one-sided mid-p value for the capability hit count (1 of 4) against the pooled economy and deployment claims (4 of 6): 0.142857, against 0.261905 for the class-exact one-sided p-value. It stays above 0.05 on 10 resolved claims, so the capability shortfall is not distinguishable from chance even under the less conservative test. One post, authors' own grading; not evidence of no difference.
+
+## The Wilson interval
+
+`results/2225-wilson-interval.json` gives the 95% Wilson score interval on the hit rate of the resolved claims in `claims/aif-2025-graded.tsv`, as of 2026-12-04. Overall, 5 hits of 10 resolved claims give an interval of 0.236593 to 0.763407, a width of 0.526814, narrower than the Clopper-Pearson width of 0.625828. Capability, 1 hit of 4, gives 0.045587 to 0.699358, a width of 0.653771. One post, authors' own grading; the interval treats claims as independent draws, which they are not.

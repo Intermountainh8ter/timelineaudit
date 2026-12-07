@@ -1,0 +1,20 @@
+{
+  "kind": "wilson-interval",
+  "simulated": false,
+  "claims_file": "claims/aif-2025-graded.tsv",
+  "as_of": "2026-12-04",
+  "n_claims": 13,
+  "wilson_interval": {
+    "hits": 5,
+    "n": 10,
+    "overall_lower": 0.236593,
+    "overall_upper": 0.763407,
+    "overall_width": 0.526814,
+    "capability_hits": 1,
+    "capability_n": 4,
+    "capability_lower": 0.045587,
+    "capability_upper": 0.699358,
+    "capability_width": 0.653771
+  },
+  "provenance": {"started_at": "2026-12-07T01:00:21Z", "seeds": [7], "command": "target/release/timelineaudit wilson-interval --claims claims/aif-2025-graded.tsv --as-of 2026-12-04 --out results/2225-wilson-interval.json --seed 7", "hardware": "linux x86_64", "wall_s": 0.001, "data_sources": [{"url": "https://blog.aifutures.org/p/grading-ai-2027s-2025-predictions", "license": "public blog post, quoted fragments only"}]}
+}

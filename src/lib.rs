@@ -4136,6 +4136,35 @@ pub fn hit_interval(claims: &[Claim], as_of: i64) -> HitInterval {
     }
 }
 
+/// 95% Wilson score interval for `h` hits in `n` trials; (0, 1) when `n` is 0.
+pub fn wilson(h: usize, n: usize) -> (f64, f64) {
+    if n == 0 {
+        return (0.0, 1.0);
+    }
+    let z = 1.959963984540054_f64;
+    let nf = n as f64;
+    let p = h as f64 / nf;
+    let z2 = z * z;
+    let denom = 1.0 + z2 / nf;
+    let centre = (p + z2 / (2.0 * nf)) / denom;
+    let half = z * (p * (1.0 - p) / nf + z2 / (4.0 * nf * nf)).sqrt() / denom;
+    ((centre - half).max(0.0), (centre + half).min(1.0))
+}
+
+/// Wilson intervals on the overall and capability hit rates.
+pub fn wilson_interval(claims: &[Claim], as_of: i64) -> HitInterval {
+    let r = hit_interval(claims, as_of);
+    let (lower, upper) = wilson(r.hits, r.n);
+    let (capability_lower, capability_upper) = wilson(r.capability_hits, r.capability_n);
+    HitInterval {
+        lower,
+        upper,
+        capability_lower,
+        capability_upper,
+        ..r
+    }
+}
+
 /// Hit-rate intervals for short-lead (under 180 days) and long-lead claims.
 #[derive(Debug, Clone, PartialEq)]
 pub struct LeadInterval {
