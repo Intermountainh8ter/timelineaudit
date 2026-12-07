@@ -3,14 +3,15 @@ use std::time::{Instant, SystemTime, UNIX_EPOCH};
 use timelineaudit::{
     aggregation_audit, baseline_censoring, brier_gap_power, ceiling_doubling, class_exact,
     class_gap_power, class_mix, cluster_coverage, convention_audit, difficulty_spread, fit_points,
-    flagged_runs, format_date, group_gap, group_json, iso_utc, json_escape, km_slip, label_noise,
-    lapse_misfit, lead_audit_censored, lead_exact, leave_one_out, pace_ratio_conventions,
-    pace_snapshot, parse_claims, parse_date, pooling_rates, pooling_spread_ci, power_brier,
-    randomise_probs, resolver_error, revision_audit, score, selection_audit, slack_sensitivity,
-    slip_cluster_boot, slip_cluster_null, slip_gap_censored_power, slip_gap_power,
-    slip_gap_rounded, slip_gap_unequal_n, slip_outlier_null, slip_spread_null,
-    slope_misfit_coverage, snapshot_count, suite_refresh, synth_claims, synth_claims_made_on,
-    task_influence, tasks_per_model, unclear_bounds, window_spread, Forecaster, Pick, Status,
+    flagged_runs, format_date, group_gap, group_json, hit_interval, iso_utc, json_escape, km_slip,
+    label_noise, lapse_misfit, lead_audit_censored, lead_exact, leave_one_out,
+    pace_ratio_conventions, pace_snapshot, parse_claims, parse_date, pooling_rates,
+    pooling_spread_ci, power_brier, randomise_probs, resolver_error, revision_audit, score,
+    selection_audit, slack_sensitivity, slip_cluster_boot, slip_cluster_null,
+    slip_gap_censored_power, slip_gap_power, slip_gap_rounded, slip_gap_unequal_n,
+    slip_outlier_null, slip_spread_null, slope_misfit_coverage, snapshot_count, suite_refresh,
+    synth_claims, synth_claims_made_on, task_influence, tasks_per_model, unclear_bounds,
+    window_spread, Forecaster, Pick, Status,
 };
 
 const USAGE: &str = "timelineaudit: score dated claims from AGI-timeline scenarios against what happened
@@ -23,6 +24,9 @@ USAGE:
   timelineaudit class-exact --claims <claims.tsv> --as-of <date> --out <results.json> [--seed 7]
       Exact (Fisher) p-value for the capability hit count against the pooled
       economy and deployment claims.
+
+  timelineaudit hit-interval --claims <claims.tsv> --as-of <date> --out <results.json> [--seed 7]
+      Exact (Clopper-Pearson) 95% interval on the overall and capability hit rate.
 
   timelineaudit lead-exact --claims <claims.tsv> --as-of <date> --out <results.json> [--seed 7]
       Exact (Fisher) p-value for the short-lead (under 180 days) hit count
@@ -1800,6 +1804,54 @@ fn run() -> Result<(), String> {
                 r.long_n,
                 num(r.p_one_sided),
                 num(r.p_two_sided),
+                provenance(
+                    started,
+                    seed,
+                    clock.elapsed().as_secs_f64(),
+                    &format!("[{}]", sources.join(", "))
+                )
+            )
+        }
+        "hit-interval" => {
+            let (claims, as_of, path) = read_claims(&args)?;
+            if claims.is_empty() {
+                return Err(format!("{path}: no claims to score"));
+            }
+            let num = |v: f64| {
+                if v.is_finite() {
+                    format!("{v:.6}")
+                } else {
+                    "null".to_string()
+                }
+            };
+            let r = hit_interval(&claims, as_of);
+            let mut urls: Vec<&str> = claims.iter().map(|c| c.url.as_str()).collect();
+            urls.sort_unstable();
+            urls.dedup();
+            let sources: Vec<String> = urls
+                .iter()
+                .map(|u| {
+                    format!(
+                        "{{\"url\": \"{}\", \"license\": \"public blog post, quoted fragments only\"}}",
+                        json_escape(u)
+                    )
+                })
+                .collect();
+            format!(
+                "  \"kind\": \"hit-interval\",\n  \"simulated\": false,\n  \"claims_file\": \"{}\",\n  \"as_of\": \"{}\",\n  \"n_claims\": {},\n  \"hit_interval\": {{\n    \"hits\": {},\n    \"n\": {},\n    \"overall_lower\": {},\n    \"overall_upper\": {},\n    \"overall_width\": {},\n    \"capability_hits\": {},\n    \"capability_n\": {},\n    \"capability_lower\": {},\n    \"capability_upper\": {},\n    \"capability_width\": {}\n  }},\n{}",
+                json_escape(&path),
+                format_date(as_of),
+                claims.len(),
+                r.hits,
+                r.n,
+                num(r.lower),
+                num(r.upper),
+                num(r.upper - r.lower),
+                r.capability_hits,
+                r.capability_n,
+                num(r.capability_lower),
+                num(r.capability_upper),
+                num(r.capability_upper - r.capability_lower),
                 provenance(
                     started,
                     seed,

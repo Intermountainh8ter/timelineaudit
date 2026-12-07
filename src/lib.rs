@@ -3971,3 +3971,89 @@ pub fn lead_exact(claims: &[Claim], as_of: i64) -> LeadExact {
         p_two_sided: p_two_sided.min(1.0),
     }
 }
+
+/// Exact (Clopper-Pearson) two-sided interval on a binomial proportion,
+/// found by bisection on the binomial tail so no beta function is needed.
+pub fn clopper_pearson(hits: usize, n: usize, level: f64) -> (f64, f64) {
+    if n == 0 {
+        return (f64::NAN, f64::NAN);
+    }
+    let a = (1.0 - level) / 2.0;
+    let ln_pmf =
+        |k: usize, p: f64| ln_choose(n, k) + k as f64 * p.ln() + (n - k) as f64 * (1.0 - p).ln();
+    let upper_tail = |p: f64| (hits..=n).map(|k| ln_pmf(k, p).exp()).sum::<f64>();
+    let lower_tail = |p: f64| (0..=hits).map(|k| ln_pmf(k, p).exp()).sum::<f64>();
+    let lo = if hits == 0 {
+        0.0
+    } else {
+        // P(X >= hits | p) rises with p; find where it equals a.
+        let (mut l, mut h) = (0.0f64, 1.0f64);
+        for _ in 0..200 {
+            let m = (l + h) / 2.0;
+            if upper_tail(m) < a {
+                l = m;
+            } else {
+                h = m;
+            }
+        }
+        (l + h) / 2.0
+    };
+    let hi = if hits == n {
+        1.0
+    } else {
+        // P(X <= hits | p) falls with p; find where it equals a.
+        let (mut l, mut h) = (0.0f64, 1.0f64);
+        for _ in 0..200 {
+            let m = (l + h) / 2.0;
+            if lower_tail(m) > a {
+                l = m;
+            } else {
+                h = m;
+            }
+        }
+        (l + h) / 2.0
+    };
+    (lo, hi)
+}
+
+/// Hit-rate intervals on resolved claims, overall and for capability.
+#[derive(Debug, Clone, PartialEq)]
+pub struct HitInterval {
+    pub hits: usize,
+    pub n: usize,
+    pub lower: f64,
+    pub upper: f64,
+    pub capability_hits: usize,
+    pub capability_n: usize,
+    pub capability_lower: f64,
+    pub capability_upper: f64,
+}
+
+pub fn hit_interval(claims: &[Claim], as_of: i64) -> HitInterval {
+    let (mut h, mut n, mut ch, mut cn) = (0usize, 0usize, 0usize, 0usize);
+    for c in claims {
+        let hit = match c.status(as_of) {
+            Status::Hit => true,
+            Status::Miss => false,
+            _ => continue,
+        };
+        n += 1;
+        h += hit as usize;
+        if c.class == "capability" {
+            cn += 1;
+            ch += hit as usize;
+        }
+    }
+    let (lower, upper) = clopper_pearson(h, n, 0.95);
+    let (capability_lower, capability_upper) = clopper_pearson(ch, cn, 0.95);
+    HitInterval {
+        hits: h,
+        n,
+        lower,
+        upper,
+        capability_hits: ch,
+        capability_n: cn,
+        capability_lower,
+        capability_upper,
+    }
+}

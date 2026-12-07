@@ -373,3 +373,7 @@ a simulation; no real horizon is scored.
 ## The lead-exact test
 
 `results/2218-lead-exact.json` gives the exact hypergeometric (Fisher) test of the short-lead hit count (due under 180 days after the claim was made) against long-lead claims in `claims/aif-2025-graded.tsv`, as of 2026-12-04. Short-lead has 2 hits of 4 resolved claims and long-lead 3 of 6. The one-sided p-value is 0.738095 and the two-sided p-value 1.000000, so no lead-time difference is detected at this claim count. One post, authors' own grading; all short-lead claims share one due date; a non-significant p-value is not evidence of no difference.
+
+## The hit-interval
+
+`results/2219-hit-interval.json` gives the exact (Clopper-Pearson) 95% interval on the hit rate of the resolved claims in `claims/aif-2025-graded.tsv`, as of 2026-12-04. Overall, 5 hits of 10 resolved claims give an interval of 0.187086 to 0.812914, a width of 0.625828. Capability, 1 hit of 4, gives 0.006309 to 0.80588, a width of 0.79957. The hit rate is therefore compatible with a wide range of true rates at this claim count. One post, authors' own grading; the interval treats claims as independent draws, which they are not.

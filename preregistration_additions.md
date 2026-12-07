@@ -540,3 +540,14 @@ Motivation: open question 11. The lead-time half (do short-lead claims resolve b
 - Falsifier: a two-sided p-value below 0.9 at seed 7, or resolved counts different from 4 short-lead and 6 long-lead.
 - Command: `cargo run --locked -q --release -- lead-exact --claims claims/aif-2025-graded.tsv --as-of 2026-12-04 --out results/2218-lead-exact.json --seed 7`
 - Limit: one post, one source, authors' own grading; 10 resolved claims; the short-lead claims all share one due date, so lead time is confounded with that date; a non-significant p-value is not evidence of no difference; no timing or Brier result.
+
+## 2026-12-07T00:28:56Z hit-interval proposal:eefe3ce0a9ef94c6efda666e6547f564515f0cc4f3df023e04e9fabb7c6ac74d
+
+Motivation: open question 10. The hit rate on the real claims is a share of 10 resolved claims; this section states how wide the exact 95% Clopper-Pearson interval on it is, overall and for capability claims. Unclear and open verdicts are not scored, as before. No claim, label or verdict is changed.
+
+- Hypothesis: on `claims/aif-2025-graded.tsv` as of 2026-12-04 (10 resolved claims, 5 hits; capability 1 of 4) the exact 95% interval on the overall hit rate is 0.1871 to 0.8129, width between 0.60 and 0.65, and the capability interval has width above 0.7 and its upper end is below the overall upper end.
+- Metric: `/hit_interval/overall_width`; companions for the capability interval.
+- Expected: overall_width about 0.626, within 0.60 to 0.65.
+- Falsifier: an overall width outside 0.60 to 0.65, or resolved counts other than 10 overall and 4 capability, on the same file and as-of date.
+- Command: `cargo run --locked -q --release -- hit-interval --claims claims/aif-2025-graded.tsv --as-of 2026-12-04 --out results/2219-hit-interval.json --seed 7`
+- Limit: one post, one source, authors' own grading; 10 resolved claims; the interval is conditional on the claims being independent draws, which they are not; no timing or Brier result.
