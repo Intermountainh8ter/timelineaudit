@@ -393,3 +393,7 @@ a simulation; no real horizon is scored.
 ## The Wilson interval
 
 `results/2225-wilson-interval.json` gives the 95% Wilson score interval on the hit rate of the resolved claims in `claims/aif-2025-graded.tsv`, as of 2026-12-04. Overall, 5 hits of 10 resolved claims give an interval of 0.236593 to 0.763407, a width of 0.526814, narrower than the Clopper-Pearson width of 0.625828. Capability, 1 hit of 4, gives 0.045587 to 0.699358, a width of 0.653771. One post, authors' own grading; the interval treats claims as independent draws, which they are not.
+
+## The Agresti-Coull interval
+
+`results/2228-agresti-coull.json` gives the 95% Agresti-Coull interval on the hit rate of the resolved claims in `claims/aif-2025-graded.tsv`, as of 2026-12-04. Overall, 5 hits of 10 resolved claims give an interval of 0.236593 to 0.763407, a width of 0.526814, equal to the Wilson width at this count. Capability, 1 hit of 4, gives 0.034086 to 0.710859, a width of 0.676773, wider than the Wilson capability width of 0.653771. One post, authors' own grading; the interval treats claims as independent draws, which they are not.

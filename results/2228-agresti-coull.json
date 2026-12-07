@@ -1,0 +1,20 @@
+{
+  "kind": "agresti-coull",
+  "simulated": false,
+  "claims_file": "claims/aif-2025-graded.tsv",
+  "as_of": "2026-12-04",
+  "n_claims": 13,
+  "agresti_coull": {
+    "hits": 5,
+    "n": 10,
+    "overall_lower": 0.236593,
+    "overall_upper": 0.763407,
+    "overall_width": 0.526814,
+    "capability_hits": 1,
+    "capability_n": 4,
+    "capability_lower": 0.034086,
+    "capability_upper": 0.710859,
+    "capability_width": 0.676773
+  },
+  "provenance": {"started_at": "2026-12-07T01:09:57Z", "seeds": [7], "command": "target/release/timelineaudit agresti-coull --claims claims/aif-2025-graded.tsv --as-of 2026-12-04 --out results/2228-agresti-coull.json --seed 7", "hardware": "linux x86_64", "wall_s": 0.001, "data_sources": [{"url": "https://blog.aifutures.org/p/grading-ai-2027s-2025-predictions", "license": "public blog post, quoted fragments only"}]}
+}

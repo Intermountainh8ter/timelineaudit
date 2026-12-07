@@ -4165,6 +4165,33 @@ pub fn wilson_interval(claims: &[Claim], as_of: i64) -> HitInterval {
     }
 }
 
+/// 95% Agresti-Coull interval for `h` hits in `n` trials; (0, 1) when `n` is 0.
+pub fn agresti_coull(h: usize, n: usize) -> (f64, f64) {
+    if n == 0 {
+        return (0.0, 1.0);
+    }
+    let z = 1.959963984540054_f64;
+    let z2 = z * z;
+    let nt = n as f64 + z2;
+    let pt = (h as f64 + z2 / 2.0) / nt;
+    let half = z * (pt * (1.0 - pt) / nt).sqrt();
+    ((pt - half).max(0.0), (pt + half).min(1.0))
+}
+
+/// Agresti-Coull intervals on the overall and capability hit rates.
+pub fn agresti_coull_interval(claims: &[Claim], as_of: i64) -> HitInterval {
+    let r = hit_interval(claims, as_of);
+    let (lower, upper) = agresti_coull(r.hits, r.n);
+    let (capability_lower, capability_upper) = agresti_coull(r.capability_hits, r.capability_n);
+    HitInterval {
+        lower,
+        upper,
+        capability_lower,
+        capability_upper,
+        ..r
+    }
+}
+
 /// Hit-rate intervals for short-lead (under 180 days) and long-lead claims.
 #[derive(Debug, Clone, PartialEq)]
 pub struct LeadInterval {

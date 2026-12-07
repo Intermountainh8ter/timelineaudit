@@ -595,3 +595,14 @@ Motivation: open question 10. The Clopper-Pearson intervals on the hit rates are
 - Falsifier: an overall width outside 0.52 to 0.54, or a capability width outside 0.64 to 0.67, or resolved counts other than 10 overall (5 hits) and 4 capability (1 hit).
 - Command: `cargo run --locked -q --release -- wilson-interval --claims claims/aif-2025-graded.tsv --as-of 2026-12-04 --out results/2225-wilson-interval.json --seed 7`
 - Limit: one post, one source, authors' own grading; 10 resolved claims; claims are not independent draws; no timing or Brier result.
+
+## 2026-12-07T01:09:30Z agresti-coull proposal:88284ac37ee84cea444b15b664ea6703336e24ad06cf13b6a0d9df41cc4135b3
+
+Motivation: open question 10. Clopper-Pearson and Wilson intervals already bound the hit rates; this section states the 95% Agresti-Coull interval for the overall and capability hit rates as a third companion. Unclear and open verdicts are not scored. No claim, label or verdict is changed.
+
+- Hypothesis: on `claims/aif-2025-graded.tsv` as of 2026-12-04 (10 resolved claims, 5 hits; capability 1 of 4), the 95% Agresti-Coull interval on the overall hit rate has width between 0.52 and 0.54 (equal to the Wilson width at a hit rate of 0.5), and the capability Agresti-Coull interval has width between 0.67 and 0.69, wider than the Wilson capability width.
+- Metric: `/agresti_coull/capability_width`; companion for the overall interval.
+- Expected: capability_width about 0.676773 (range 0.67 to 0.69); overall_width about 0.526814.
+- Falsifier: a capability width outside 0.67 to 0.69, an overall width outside 0.52 to 0.54, or resolved counts other than 10 overall (5 hits) and 4 capability (1 hit).
+- Command: `cargo run --locked -q --release -- agresti-coull --claims claims/aif-2025-graded.tsv --as-of 2026-12-04 --out results/2228-agresti-coull.json --seed 7`
+- Limit: one post, one source, authors' own grading; 10 resolved claims; claims are not independent draws; no timing or Brier result.
